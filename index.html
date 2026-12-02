@@ -31,10 +31,8 @@
             <p>Try Your Luck!</p>
         </header>
 
-
         <!-- Player Balance -->
         <section class="balance-box">
-
             <span class="balance-label">
                 YOUR BALANCE
             </span>
@@ -42,9 +40,7 @@
             <h2 id="balance">1,000</h2>
 
             <small>Virtual Coins</small>
-
         </section>
-
 
         <!-- Slot Machine -->
         <section class="slot-machine">
@@ -53,7 +49,6 @@
             <div class="machine-header">
                 <h2>LUCKY MACHINE</h2>
             </div>
-
 
             <!-- Slot Reels -->
             <div class="reels" id="reels">
@@ -72,7 +67,6 @@
 
             </div>
 
-
             <!-- Game Result -->
             <div
                 class="result"
@@ -82,16 +76,11 @@
                 Good Luck!
             </div>
 
-
             <!-- Betting Information -->
             <div class="bet-info">
-
                 <span>Spin Cost</span>
-
                 <strong>10 Coins</strong>
-
             </div>
-
 
             <!-- Game Controls -->
             <div class="game-controls">
@@ -116,18 +105,63 @@
 
         </section>
 
-
         <!-- Game Footer -->
         <footer class="game-footer">
-
             <p>Lucky Slot V1.0</p>
-
             <p>Virtual Coins Only</p>
-
         </footer>
 
     </main>
 
+    <!-- Reset Confirmation Modal -->
+    <div
+        class="modal-overlay"
+        id="resetModal"
+        aria-hidden="true"
+    >
+        <div
+            class="modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="resetModalTitle"
+            aria-describedby="resetModalMessage"
+        >
+
+            <div class="modal-icon">
+                🔄
+            </div>
+
+            <h2 id="resetModalTitle">
+                RESET GAME?
+            </h2>
+
+            <p id="resetModalMessage">
+                Are you sure you want to reset your game?
+                Your current balance will be restored to 1,000 coins.
+            </p>
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    id="cancelResetButton"
+                    class="modal-cancel-button"
+                >
+                    CANCEL
+                </button>
+
+                <button
+                    type="button"
+                    id="confirmResetButton"
+                    class="modal-confirm-button"
+                >
+                    RESET GAME
+                </button>
+
+            </div>
+
+        </div>
+    </div>
 
     <!-- Game Application -->
     <script
