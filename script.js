@@ -4,29 +4,29 @@
  * PROJECT: LUCKY SLOT
  * MODULE: GAME ENGINE
  * FILE: script.js
- * VERSION: 1.2.0
+ * VERSION: 2.0.0
  * ============================================================
  *
  * PURPOSE:
- * Controls the main gameplay logic of the virtual slot machine.
+ * Controls the 3x3 symbol-matching arcade puzzle game.
  *
  * RESPONSIBILITIES:
- * - Manage the player's virtual coin balance.
- * - Generate random slot symbols.
- * - Execute slot spinning sequences.
- * - Calculate winning combinations.
- * - Distribute virtual coin rewards.
+ * - Manage virtual game coins and player scores.
+ * - Generate random symbols for the game board.
+ * - Detect matching lines horizontally, vertically, and diagonally.
+ * - Award points for matching symbols.
+ * - Manage board animations.
  * - Save game progress using LocalStorage.
+ * - Manage navigation and achievement progress.
  * - Manage the custom reset confirmation modal.
  *
- * ARCHITECTURE:
- * - Game logic is handled by this module.
- * - UI operations are delegated to components.js.
- * - Game state is maintained independently.
+ * GAME RULES:
+ * - The game uses a 3x3 board.
+ * - Three identical symbols in a line earn points.
+ * - Every matched cell is counted only once per round.
+ * - Shuffling the board is always free.
+ * - Virtual coins have no monetary value.
  *
- * NOTE:
- * This game uses virtual coins only.
- * No real-money betting or blockchain transactions.
  * ============================================================
  */
 
@@ -39,13 +39,18 @@ import {
     validateComponents,
     initializeComponents,
     updateBalanceDisplay,
-    updateReels,
-    startReelAnimation,
-    stopReelAnimation,
-    updateSpinningReels,
+    updateScoreDisplay,
+    updateRoundScore,
+    updateBoard,
+    startBoardAnimation,
+    stopBoardAnimation,
+    highlightMatchedCells,
+    clearMatchedCells,
     showGameMessage,
     setSpinButtonDisabled,
     updateSpinButtonLabel,
+    showScreen,
+    updateAchievementStatus,
     elements
 } from "./components.js";
 
@@ -54,22 +59,19 @@ import {
    2. GAME CONFIGURATION
    ============================================================ */
 
-// Initial player balance
-const INITIAL_BALANCE = 1000;
+// Initial virtual game coins
+const INITIAL_COINS = 0;
 
-// Cost of each spin
-const SPIN_COST = 10;
+// Points awarded for each matched cell
+const POINTS_PER_CELL = 10;
 
-// Reward for three matching symbols
-const THREE_MATCH_REWARD = 100;
-
-// Reward for two matching symbols
-const TWO_MATCH_REWARD = 20;
+// Virtual coins awarded for each matched cell
+const COINS_PER_CELL = 1;
 
 // LocalStorage key
-const STORAGE_KEY = "lucky_slot_balance";
+const STORAGE_KEY = "lucky_slot_arcade_v1";
 
-// Available slot symbols
+// Available game symbols
 const SYMBOLS = [
     "🍒",
     "🍋",
@@ -79,27 +81,33 @@ const SYMBOLS = [
     "💎"
 ];
 
-// Default slot symbols
+// Default 3x3 board
 const DEFAULT_SYMBOLS = [
-    "🍒",
-    "🍋",
-    "🍇"
+    "🍒", "🍋", "🍇",
+    "⭐", "🍉", "💎",
+    "🍇", "🍒", "⭐"
 ];
 
-// Spin animation configuration
-const SPIN_INTERVAL = 100;
-const SPIN_DURATION = 1500;
+// Board animation configuration
+const ANIMATION_INTERVAL = 100;
+const ANIMATION_DURATION = 1200;
 
 
 /* ============================================================
    3. GAME STATE
    ============================================================ */
 
-// Current player balance
-let balance = INITIAL_BALANCE;
+// Player virtual coins
+let gameCoins = INITIAL_COINS;
 
-// Prevent multiple simultaneous spins
-let isSpinning = false;
+// Player total score
+let totalScore = 0;
+
+// Number of completed rounds
+let roundsPlayed = 0;
+
+// Prevent multiple simultaneous board operations
+let isPlaying = false;
 
 
 /* ============================================================
@@ -122,53 +130,75 @@ const confirmResetButton = document.getElementById(
    ============================================================ */
 
 /**
- * Load the saved player balance.
+ * Load saved game progress.
  *
- * @returns {number}
+ * @returns {Object}
  */
-function loadBalance() {
+function loadGameProgress() {
     try {
-        const savedBalance = localStorage.getItem(STORAGE_KEY);
+        const savedData = localStorage.getItem(STORAGE_KEY);
 
-        if (savedBalance === null) {
-            return INITIAL_BALANCE;
+        if (!savedData) {
+            return {
+                gameCoins: INITIAL_COINS,
+                totalScore: 0,
+                roundsPlayed: 0
+            };
         }
 
-        const parsedBalance = Number(savedBalance);
+        const data = JSON.parse(savedData);
 
-        if (
-            !Number.isSafeInteger(parsedBalance) ||
-            parsedBalance < 0
-        ) {
-            return INITIAL_BALANCE;
-        }
+        return {
+            gameCoins: Number.isSafeInteger(data.gameCoins) &&
+                data.gameCoins >= 0
+                    ? data.gameCoins
+                    : INITIAL_COINS,
 
-        return parsedBalance;
+            totalScore: Number.isSafeInteger(data.totalScore) &&
+                data.totalScore >= 0
+                    ? data.totalScore
+                    : 0,
+
+            roundsPlayed: Number.isSafeInteger(data.roundsPlayed) &&
+                data.roundsPlayed >= 0
+                    ? data.roundsPlayed
+                    : 0
+        };
 
     } catch (error) {
         console.error(
-            "Failed to load game balance:",
+            "Failed to load game progress:",
             error
         );
 
-        return INITIAL_BALANCE;
+        return {
+            gameCoins: INITIAL_COINS,
+            totalScore: 0,
+            roundsPlayed: 0
+        };
     }
 }
 
 
 /**
- * Save the current player balance.
+ * Save current game progress.
  */
-function saveBalance() {
+function saveGameProgress() {
     try {
+        const progress = {
+            gameCoins,
+            totalScore,
+            roundsPlayed
+        };
+
         localStorage.setItem(
             STORAGE_KEY,
-            String(balance)
+            JSON.stringify(progress)
         );
 
     } catch (error) {
         console.error(
-            "Failed to save game balance:",
+            "Failed to save game progress:",
             error
         );
     }
@@ -176,25 +206,38 @@ function saveBalance() {
 
 
 /* ============================================================
-   6. BALANCE MANAGEMENT
+   6. PLAYER PROGRESS
    ============================================================ */
 
 /**
- * Update the player balance.
+ * Update player information on the interface.
  */
-function updateBalance() {
-    updateBalanceDisplay(balance);
-    saveBalance();
+function updatePlayerProgress() {
+    updateBalanceDisplay(gameCoins);
+    updateScoreDisplay(totalScore);
+
+    saveGameProgress();
 }
 
 
 /**
- * Check whether the player has enough virtual coins.
- *
- * @returns {boolean}
+ * Update achievement progress.
  */
-function hasEnoughCoins() {
-    return balance >= SPIN_COST;
+function updateAchievements() {
+    updateAchievementStatus(
+        "firstGame",
+        roundsPlayed >= 1
+    );
+
+    updateAchievementStatus(
+        "scoreCollector",
+        totalScore >= 100
+    );
+
+    updateAchievementStatus(
+        "dedicatedPlayer",
+        roundsPlayed >= 10
+    );
 }
 
 
@@ -203,7 +246,7 @@ function hasEnoughCoins() {
    ============================================================ */
 
 /**
- * Generate a random slot symbol.
+ * Generate one random symbol.
  *
  * @returns {string}
  */
@@ -217,179 +260,226 @@ function getRandomSymbol() {
 
 
 /**
- * Generate the final symbols for all reels.
+ * Generate a complete 3x3 board.
  *
  * @returns {string[]}
  */
-function generateResult() {
-    return [
-        getRandomSymbol(),
-        getRandomSymbol(),
-        getRandomSymbol()
-    ];
+function generateBoard() {
+    return Array.from(
+        { length: 9 },
+        () => getRandomSymbol()
+    );
 }
 
 
 /* ============================================================
-   8. WINNING SYSTEM
+   8. MATCH DETECTION
    ============================================================ */
 
-/**
- * Calculate the reward based on matching symbols.
- *
- * @param {string[]} symbols
- * @returns {number}
- */
-function calculateReward(symbols) {
-    const counts = {};
+// All possible matching lines on a 3x3 board
+const MATCH_LINES = [
+    // Horizontal lines
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
 
-    symbols.forEach(symbol => {
-        counts[symbol] = (counts[symbol] || 0) + 1;
+    // Vertical lines
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+
+    // Diagonal lines
+    [0, 4, 8],
+    [2, 4, 6]
+];
+
+
+/**
+ * Find all matching cells on the board.
+ *
+ * @param {string[]} board
+ * @returns {number[]}
+ */
+function findMatchedCells(board) {
+    const matchedCells = new Set();
+
+    MATCH_LINES.forEach(line => {
+        const [first, second, third] = line;
+
+        const symbol = board[first];
+
+        if (
+            symbol &&
+            symbol === board[second] &&
+            symbol === board[third]
+        ) {
+            line.forEach(index => {
+                matchedCells.add(index);
+            });
+        }
     });
 
-    const highestMatch = Math.max(
-        ...Object.values(counts)
-    );
-
-    if (highestMatch === 3) {
-        return THREE_MATCH_REWARD;
-    }
-
-    if (highestMatch === 2) {
-        return TWO_MATCH_REWARD;
-    }
-
-    return 0;
+    return Array.from(matchedCells);
 }
 
 
 /* ============================================================
-   9. REEL ANIMATION
+   9. SCORE CALCULATION
    ============================================================ */
 
 /**
- * Display temporary random symbols during spinning.
+ * Calculate points based on unique matched cells.
+ *
+ * @param {number[]} matchedCells
+ * @returns {number}
  */
-function animateReels() {
-    const temporarySymbols = [
-        getRandomSymbol(),
-        getRandomSymbol(),
-        getRandomSymbol()
-    ];
-
-    updateSpinningReels(temporarySymbols);
+function calculateRoundScore(matchedCells) {
+    return matchedCells.length * POINTS_PER_CELL;
 }
 
 
 /**
- * Run the slot animation.
+ * Calculate virtual coin rewards.
+ *
+ * @param {number[]} matchedCells
+ * @returns {number}
+ */
+function calculateCoinReward(matchedCells) {
+    return matchedCells.length * COINS_PER_CELL;
+}
+
+
+/* ============================================================
+   10. BOARD ANIMATION
+   ============================================================ */
+
+/**
+ * Display temporary random symbols.
+ */
+function animateBoard() {
+    updateBoard(generateBoard());
+}
+
+
+/**
+ * Run the board animation.
  *
  * @returns {Promise<void>}
  */
-function runSpinAnimation() {
+function runBoardAnimation() {
     return new Promise(resolve => {
-        startReelAnimation();
+        startBoardAnimation();
 
         const animation = setInterval(
-            animateReels,
-            SPIN_INTERVAL
+            animateBoard,
+            ANIMATION_INTERVAL
         );
 
         setTimeout(() => {
             clearInterval(animation);
-            stopReelAnimation();
+
+            stopBoardAnimation();
 
             resolve();
-        }, SPIN_DURATION);
+        }, ANIMATION_DURATION);
     });
 }
 
 
 /* ============================================================
-   10. GAME RESULT HANDLER
+   11. ROUND RESULT HANDLER
    ============================================================ */
 
 /**
- * Process the final result and distribute rewards.
+ * Process the final board and award progress.
  *
- * @param {string[]} symbols
+ * @param {string[]} board
  */
-function processResult(symbols) {
-    const reward = calculateReward(symbols);
+function processRoundResult(board) {
+    const matchedCells = findMatchedCells(board);
 
-    updateReels(symbols);
+    const roundPoints = calculateRoundScore(
+        matchedCells
+    );
 
-    if (reward > 0) {
-        balance += reward;
+    const coinReward = calculateCoinReward(
+        matchedCells
+    );
+
+    roundsPlayed++;
+
+    updateBoard(board);
+
+    clearMatchedCells();
+
+    if (matchedCells.length > 0) {
+        highlightMatchedCells(matchedCells);
+
+        totalScore += roundPoints;
+        gameCoins += coinReward;
+
+        updateRoundScore(roundPoints);
 
         showGameMessage(
-            `YOU WIN! +${reward} COINS`,
+            `GREAT MATCH! +${roundPoints} POINTS`,
             "win"
         );
 
     } else {
+        updateRoundScore(0);
+
         showGameMessage(
-            "TRY AGAIN!",
-            "lose"
+            "NO MATCH! TRY AGAIN!",
+            "default"
         );
     }
 
-    updateBalance();
+    updatePlayerProgress();
+
+    updateAchievements();
 }
 
 
 /* ============================================================
-   11. SPIN GAME
+   12. MAIN GAME ACTION
    ============================================================ */
 
 /**
- * Execute one complete slot spin.
+ * Shuffle the board and process the result.
+ *
+ * Shuffling is always free.
  */
-async function spin() {
-
-    if (isSpinning) {
+async function shuffleBoard() {
+    if (isPlaying) {
         return;
     }
 
-    if (!hasEnoughCoins()) {
-        showGameMessage(
-            "NOT ENOUGH COINS!",
-            "warning"
-        );
-
-        return;
-    }
-
-    isSpinning = true;
+    isPlaying = true;
 
     setSpinButtonDisabled(true);
-    updateSpinButtonLabel("SPINNING...");
+    updateSpinButtonLabel("SHUFFLING...");
 
-    balance -= SPIN_COST;
+    clearMatchedCells();
 
-    updateBalance();
+    updateRoundScore(0);
 
     showGameMessage(
-        "SPINNING...",
+        "SHUFFLING SYMBOLS...",
         "default"
     );
 
     try {
-        await runSpinAnimation();
+        await runBoardAnimation();
 
-        const finalSymbols = generateResult();
+        const finalBoard = generateBoard();
 
-        processResult(finalSymbols);
+        processRoundResult(finalBoard);
 
     } catch (error) {
         console.error(
-            "Spin operation failed:",
+            "Board operation failed:",
             error
         );
-
-        balance += SPIN_COST;
-
-        updateBalance();
 
         showGameMessage(
             "GAME ERROR! PLEASE TRY AGAIN.",
@@ -397,31 +487,36 @@ async function spin() {
         );
 
     } finally {
-        isSpinning = false;
+        isPlaying = false;
 
         setSpinButtonDisabled(false);
-        updateSpinButtonLabel("SPIN");
+        updateSpinButtonLabel("SHUFFLE");
     }
 }
 
 
 /* ============================================================
-   12. RESET CONFIRMATION MODAL
+   13. RESET CONFIRMATION MODAL
    ============================================================ */
 
 /**
  * Open the reset confirmation modal.
  */
 function openResetModal() {
-
-    if (isSpinning || !resetModal) {
+    if (isPlaying || !resetModal) {
         return;
     }
 
     resetModal.classList.add("active");
-    resetModal.setAttribute("aria-hidden", "false");
 
-    cancelResetButton.focus();
+    resetModal.setAttribute(
+        "aria-hidden",
+        "false"
+    );
+
+    if (cancelResetButton) {
+        cancelResetButton.focus();
+    }
 }
 
 
@@ -429,59 +524,101 @@ function openResetModal() {
  * Close the reset confirmation modal.
  */
 function closeResetModal() {
-
     if (!resetModal) {
         return;
     }
 
     resetModal.classList.remove("active");
-    resetModal.setAttribute("aria-hidden", "true");
 
-    elements.resetButton.focus();
+    resetModal.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    if (elements.resetButton) {
+        elements.resetButton.focus();
+    }
 }
 
 
 /**
- * Confirm and execute the game reset.
+ * Reset all player progress.
  */
 function confirmReset() {
-
-    if (isSpinning) {
+    if (isPlaying) {
         closeResetModal();
         return;
     }
 
-    balance = INITIAL_BALANCE;
+    gameCoins = INITIAL_COINS;
+    totalScore = 0;
+    roundsPlayed = 0;
 
-    updateReels(DEFAULT_SYMBOLS);
+    clearMatchedCells();
+
+    updateBoard(DEFAULT_SYMBOLS);
+
+    updateRoundScore(0);
+
+    updatePlayerProgress();
+
+    updateAchievements();
 
     showGameMessage(
-        "GOOD LUCK!",
+        "PROGRESS RESET! READY TO PLAY!",
         "default"
     );
 
-    updateBalance();
-
     closeResetModal();
 
+    showScreen("home");
+
     console.log(
-        "Lucky Slot game has been reset."
+        "Lucky Slot progress has been reset."
     );
 }
 
 
 /* ============================================================
-   13. EVENT LISTENERS
+   14. NAVIGATION
    ============================================================ */
 
 /**
- * Register game interface event listeners.
+ * Register navigation menu events.
+ */
+function registerNavigationEvents() {
+    elements.menuButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            if (isPlaying) {
+                return;
+            }
+
+            const screenName = button.dataset.menu;
+
+            showScreen(screenName);
+        });
+    });
+
+    elements.startGameButton.addEventListener(
+        "click",
+        () => {
+            showScreen("play");
+        }
+    );
+}
+
+
+/* ============================================================
+   15. EVENT LISTENERS
+   ============================================================ */
+
+/**
+ * Register all game event listeners.
  */
 function registerEventListeners() {
-
     elements.spinButton.addEventListener(
         "click",
-        spin
+        shuffleBoard
     );
 
     elements.resetButton.addEventListener(
@@ -523,14 +660,13 @@ function registerEventListeners() {
 
 
 /* ============================================================
-   14. GAME INITIALIZATION
+   16. GAME INITIALIZATION
    ============================================================ */
 
 /**
- * Initialize the game engine.
+ * Initialize the Lucky Slot game.
  */
 function initializeGame() {
-
     if (!validateComponents()) {
         console.error(
             "Lucky Slot initialization aborted."
@@ -551,9 +687,15 @@ function initializeGame() {
         return;
     }
 
-    balance = loadBalance();
+    const progress = loadGameProgress();
 
-    const initialized = initializeComponents(balance);
+    gameCoins = progress.gameCoins;
+    totalScore = progress.totalScore;
+    roundsPlayed = progress.roundsPlayed;
+
+    const initialized = initializeComponents(
+        gameCoins
+    );
 
     if (!initialized) {
         console.error(
@@ -563,12 +705,22 @@ function initializeGame() {
         return;
     }
 
+    updateBoard(DEFAULT_SYMBOLS);
+
+    updateRoundScore(0);
+
+    updatePlayerProgress();
+
+    updateAchievements();
+
+    registerNavigationEvents();
+
     registerEventListeners();
 
-    updateBalance();
+    showScreen("home");
 
     console.log(
-        "Lucky Slot V1.2.0 initialized successfully."
+        "Lucky Slot V2.0.0 initialized successfully."
     );
 }
 
