@@ -4,7 +4,7 @@
  * PROJECT: LUCKY SLOT
  * MODULE: GAME ENGINE
  * FILE: script.js
- * VERSION: 1.1.0
+ * VERSION: 1.2.0
  * ============================================================
  *
  * PURPOSE:
@@ -17,7 +17,7 @@
  * - Calculate winning combinations.
  * - Distribute virtual coin rewards.
  * - Save game progress using LocalStorage.
- * - Reset the game to its initial state.
+ * - Manage the custom reset confirmation modal.
  *
  * ARCHITECTURE:
  * - Game logic is handled by this module.
@@ -103,14 +103,26 @@ let isSpinning = false;
 
 
 /* ============================================================
-   4. LOCAL STORAGE
+   4. MODAL ELEMENTS
+   ============================================================ */
+
+const resetModal = document.getElementById("resetModal");
+
+const cancelResetButton = document.getElementById(
+    "cancelResetButton"
+);
+
+const confirmResetButton = document.getElementById(
+    "confirmResetButton"
+);
+
+
+/* ============================================================
+   5. LOCAL STORAGE
    ============================================================ */
 
 /**
  * Load the saved player balance.
- *
- * Returns the initial balance when no valid
- * saved balance exists.
  *
  * @returns {number}
  */
@@ -164,13 +176,11 @@ function saveBalance() {
 
 
 /* ============================================================
-   5. BALANCE MANAGEMENT
+   6. BALANCE MANAGEMENT
    ============================================================ */
 
 /**
  * Update the player balance.
- *
- * Synchronizes the game state, UI and LocalStorage.
  */
 function updateBalance() {
     updateBalanceDisplay(balance);
@@ -189,7 +199,7 @@ function hasEnoughCoins() {
 
 
 /* ============================================================
-   6. RANDOM SYMBOL GENERATOR
+   7. RANDOM SYMBOL GENERATOR
    ============================================================ */
 
 /**
@@ -221,20 +231,11 @@ function generateResult() {
 
 
 /* ============================================================
-   7. WINNING SYSTEM
+   8. WINNING SYSTEM
    ============================================================ */
 
 /**
  * Calculate the reward based on matching symbols.
- *
- * Three matching symbols:
- * Award 100 virtual coins.
- *
- * Two matching symbols:
- * Award 20 virtual coins.
- *
- * No matching symbols:
- * Award zero coins.
  *
  * @param {string[]} symbols
  * @returns {number}
@@ -263,7 +264,7 @@ function calculateReward(symbols) {
 
 
 /* ============================================================
-   8. REEL ANIMATION
+   9. REEL ANIMATION
    ============================================================ */
 
 /**
@@ -305,7 +306,7 @@ function runSpinAnimation() {
 
 
 /* ============================================================
-   9. GAME RESULT HANDLER
+   10. GAME RESULT HANDLER
    ============================================================ */
 
 /**
@@ -338,7 +339,7 @@ function processResult(symbols) {
 
 
 /* ============================================================
-   10. SPIN GAME
+   11. SPIN GAME
    ============================================================ */
 
 /**
@@ -346,12 +347,10 @@ function processResult(symbols) {
  */
 async function spin() {
 
-    // Prevent simultaneous spins
     if (isSpinning) {
         return;
     }
 
-    // Check player balance
     if (!hasEnoughCoins()) {
         showGameMessage(
             "NOT ENOUGH COINS!",
@@ -361,13 +360,11 @@ async function spin() {
         return;
     }
 
-    // Lock the game
     isSpinning = true;
 
     setSpinButtonDisabled(true);
     updateSpinButtonLabel("SPINNING...");
 
-    // Deduct spin cost
     balance -= SPIN_COST;
 
     updateBalance();
@@ -378,13 +375,10 @@ async function spin() {
     );
 
     try {
-        // Run reel animation
         await runSpinAnimation();
 
-        // Generate final result
         const finalSymbols = generateResult();
 
-        // Process game result
         processResult(finalSymbols);
 
     } catch (error) {
@@ -393,7 +387,6 @@ async function spin() {
             error
         );
 
-        // Restore the spin cost if the operation fails
         balance += SPIN_COST;
 
         updateBalance();
@@ -404,7 +397,6 @@ async function spin() {
         );
 
     } finally {
-        // Unlock the game
         isSpinning = false;
 
         setSpinButtonDisabled(false);
@@ -414,54 +406,79 @@ async function spin() {
 
 
 /* ============================================================
-   11. RESET GAME
+   12. RESET CONFIRMATION MODAL
    ============================================================ */
 
 /**
- * Restore the initial balance and game state.
+ * Open the reset confirmation modal.
  */
-function resetGame() {
+function openResetModal() {
 
-    // Prevent reset during spinning
+    if (isSpinning || !resetModal) {
+        return;
+    }
+
+    resetModal.classList.add("active");
+    resetModal.setAttribute("aria-hidden", "false");
+
+    cancelResetButton.focus();
+}
+
+
+/**
+ * Close the reset confirmation modal.
+ */
+function closeResetModal() {
+
+    if (!resetModal) {
+        return;
+    }
+
+    resetModal.classList.remove("active");
+    resetModal.setAttribute("aria-hidden", "true");
+
+    elements.resetButton.focus();
+}
+
+
+/**
+ * Confirm and execute the game reset.
+ */
+function confirmReset() {
+
     if (isSpinning) {
+        closeResetModal();
         return;
     }
 
-    const confirmed = confirm(
-        "Are you sure you want to reset your game?"
-    );
-
-    if (!confirmed) {
-        return;
-    }
-
-    // Restore initial balance
     balance = INITIAL_BALANCE;
 
-    // Restore default slot symbols
     updateReels(DEFAULT_SYMBOLS);
 
-    // Reset result message
     showGameMessage(
         "GOOD LUCK!",
         "default"
     );
 
-    // Update and save balance
     updateBalance();
 
-    console.log("Lucky Slot game has been reset.");
+    closeResetModal();
+
+    console.log(
+        "Lucky Slot game has been reset."
+    );
 }
 
 
 /* ============================================================
-   12. EVENT LISTENERS
+   13. EVENT LISTENERS
    ============================================================ */
 
 /**
  * Register game interface event listeners.
  */
 function registerEventListeners() {
+
     elements.spinButton.addEventListener(
         "click",
         spin
@@ -469,13 +486,44 @@ function registerEventListeners() {
 
     elements.resetButton.addEventListener(
         "click",
-        resetGame
+        openResetModal
+    );
+
+    cancelResetButton.addEventListener(
+        "click",
+        closeResetModal
+    );
+
+    confirmResetButton.addEventListener(
+        "click",
+        confirmReset
+    );
+
+    resetModal.addEventListener(
+        "click",
+        event => {
+            if (event.target === resetModal) {
+                closeResetModal();
+            }
+        }
+    );
+
+    document.addEventListener(
+        "keydown",
+        event => {
+            if (
+                event.key === "Escape" &&
+                resetModal.classList.contains("active")
+            ) {
+                closeResetModal();
+            }
+        }
     );
 }
 
 
 /* ============================================================
-   13. GAME INITIALIZATION
+   14. GAME INITIALIZATION
    ============================================================ */
 
 /**
@@ -483,7 +531,6 @@ function registerEventListeners() {
  */
 function initializeGame() {
 
-    // Validate required UI components
     if (!validateComponents()) {
         console.error(
             "Lucky Slot initialization aborted."
@@ -492,10 +539,20 @@ function initializeGame() {
         return;
     }
 
-    // Load saved player balance
+    if (
+        !resetModal ||
+        !cancelResetButton ||
+        !confirmResetButton
+    ) {
+        console.error(
+            "Reset modal components are missing."
+        );
+
+        return;
+    }
+
     balance = loadBalance();
 
-    // Initialize user interface
     const initialized = initializeComponents(balance);
 
     if (!initialized) {
@@ -506,14 +563,12 @@ function initializeGame() {
         return;
     }
 
-    // Register game event listeners
     registerEventListeners();
 
-    // Synchronize saved balance
     updateBalance();
 
     console.log(
-        "Lucky Slot V1.1.0 initialized successfully."
+        "Lucky Slot V1.2.0 initialized successfully."
     );
 }
 
