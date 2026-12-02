@@ -4,27 +4,21 @@
  * PROJECT: LUCKY SLOT
  * MODULE: UI COMPONENTS
  * FILE: components.js
- * VERSION: 2.0.0
+ * VERSION: 2.1.0
  * ============================================================
  *
  * PURPOSE:
- * Manages reusable user interface components for the
- * Lucky Slot arcade puzzle game.
+ * Manages DOM elements and visual updates for Lucky Slot.
  *
  * RESPONSIBILITIES:
- * - Manage application screens and navigation references.
- * - Manage the player game coins display.
- * - Manage the total score and round score displays.
+ * - Validate required HTML components.
+ * - Manage player information displays.
  * - Update the 3x3 game board.
- * - Manage board animations and matched symbols.
- * - Display game messages.
- * - Manage game button states.
- * - Update achievement status displays.
+ * - Control falling symbol animations.
+ * - Highlight matching symbols.
+ * - Manage screen navigation.
+ * - Update achievement indicators.
  *
- * ARCHITECTURE:
- * This module handles presentation only.
- * Game rules, symbol matching, scoring, and game progress
- * belong in script.js.
  * ============================================================
  */
 
@@ -33,37 +27,27 @@
    1. DOM ELEMENT REFERENCES
    ============================================================ */
 
-/**
- * Store references to the application interface elements.
- */
 const elements = {
-
-    // Player information
     balance: document.getElementById("balance"),
     totalScore: document.getElementById("totalScore"),
 
-    // Game information
     result: document.getElementById("result"),
     roundScore: document.getElementById("roundScore"),
 
-    // Game controls
     spinButton: document.getElementById("spinButton"),
     resetButton: document.getElementById("resetButton"),
     startGameButton: document.getElementById("startGameButton"),
 
-    // Game board
     gameBoard: document.getElementById("gameBoard"),
 
     cells: Array.from(
         document.querySelectorAll(".game-cell")
     ),
 
-    // Navigation buttons
     menuButtons: Array.from(
         document.querySelectorAll(".menu-button")
     ),
 
-    // Application screens
     screens: {
         home: document.getElementById("homeScreen"),
         play: document.getElementById("playScreen"),
@@ -71,7 +55,6 @@ const elements = {
         achievements: document.getElementById("achievementsScreen")
     },
 
-    // Achievement status elements
     achievements: {
         firstGame: document.getElementById("firstGameStatus"),
         scoreCollector: document.getElementById("scoreAchievementStatus"),
@@ -81,16 +64,15 @@ const elements = {
 
 
 /* ============================================================
-   2. DOM VALIDATION
+   2. COMPONENT VALIDATION
    ============================================================ */
 
 /**
- * Validate required game interface elements.
+ * Validate all required interface elements.
  *
  * @returns {boolean}
  */
-export function validateComponents() {
-
+function validateComponents() {
     const requiredElements = [
         elements.balance,
         elements.totalScore,
@@ -100,23 +82,33 @@ export function validateComponents() {
         elements.resetButton,
         elements.startGameButton,
         elements.gameBoard,
-        ...elements.cells,
-        ...elements.menuButtons,
         ...Object.values(elements.screens),
         ...Object.values(elements.achievements)
     ];
 
-    const missingElements = requiredElements.filter(
+    const missingElements = requiredElements.some(
         element => !element
     );
 
-    if (
-        missingElements.length > 0 ||
-        elements.cells.length !== 9 ||
-        elements.menuButtons.length !== 4
-    ) {
+    if (missingElements) {
         console.error(
-            "Lucky Slot UI initialization failed: Missing or invalid DOM elements."
+            "Lucky Slot: One or more required HTML elements are missing."
+        );
+
+        return false;
+    }
+
+    if (elements.cells.length !== 9) {
+        console.error(
+            "Lucky Slot requires exactly 9 game cells."
+        );
+
+        return false;
+    }
+
+    if (elements.menuButtons.length !== 4) {
+        console.error(
+            "Lucky Slot requires exactly 4 navigation buttons."
         );
 
         return false;
@@ -127,97 +119,57 @@ export function validateComponents() {
 
 
 /* ============================================================
-   3. PLAYER INFORMATION COMPONENTS
+   3. PLAYER INFORMATION
    ============================================================ */
 
 /**
- * Update the player's virtual game coins display.
+ * Update virtual coin balance.
  *
  * @param {number} balance
  */
-export function updateBalanceDisplay(balance) {
-
-    if (!elements.balance) {
-        console.error("Balance element not found.");
-        return;
-    }
-
-    if (!Number.isSafeInteger(balance) || balance < 0) {
-        console.error("Invalid game coins value.");
-        return;
-    }
-
+function updateBalanceDisplay(balance) {
     elements.balance.textContent =
-        balance.toLocaleString("id-ID");
+        Math.max(0, balance).toLocaleString("id-ID");
 }
 
 
 /**
- * Update the player's total score display.
+ * Update total player score.
  *
  * @param {number} score
  */
-export function updateScoreDisplay(score) {
-
-    if (!elements.totalScore) {
-        console.error("Total score element not found.");
-        return;
-    }
-
-    if (!Number.isSafeInteger(score) || score < 0) {
-        console.error("Invalid total score value.");
-        return;
-    }
-
+function updateScoreDisplay(score) {
     elements.totalScore.textContent =
-        score.toLocaleString("id-ID");
+        Math.max(0, score).toLocaleString("id-ID");
 }
 
 
 /**
- * Update the current round score display.
+ * Update current round score.
  *
  * @param {number} score
  */
-export function updateRoundScore(score) {
-
-    if (!elements.roundScore) {
-        console.error("Round score element not found.");
-        return;
-    }
-
-    if (!Number.isSafeInteger(score) || score < 0) {
-        console.error("Invalid round score value.");
-        return;
-    }
-
+function updateRoundScore(score) {
     elements.roundScore.textContent =
-        score.toLocaleString("id-ID");
+        Math.max(0, score).toLocaleString("id-ID");
 }
 
 
 /* ============================================================
-   4. GAME BOARD COMPONENT
+   4. GAME BOARD MANAGEMENT
    ============================================================ */
 
 /**
- * Update all nine game board cells.
+ * Update all nine board symbols.
  *
  * @param {string[]} symbols
  */
-export function updateBoard(symbols) {
+function updateBoard(symbols) {
+    if (!Array.isArray(symbols) || symbols.length !== 9) {
+        console.error(
+            "Invalid game board data."
+        );
 
-    if (elements.cells.length !== 9) {
-        console.error("Game board cells are missing.");
-        return;
-    }
-
-    if (
-        !Array.isArray(symbols) ||
-        symbols.length !== 9 ||
-        !symbols.every(symbol => typeof symbol === "string")
-    ) {
-        console.error("Invalid game board symbols.");
         return;
     }
 
@@ -228,21 +180,24 @@ export function updateBoard(symbols) {
 
 
 /**
- * Add shuffle animation to all game board cells.
+ * Start falling symbol animation.
+ *
+ * Adds the shuffling class to every game cell.
  */
-export function startBoardAnimation() {
-
+function startBoardAnimation() {
     elements.cells.forEach(cell => {
+        cell.classList.remove("matched");
         cell.classList.add("shuffling");
     });
 }
 
 
 /**
- * Remove shuffle animation from all game board cells.
+ * Stop falling symbol animation.
+ *
+ * Removes the shuffling class from every game cell.
  */
-export function stopBoardAnimation() {
-
+function stopBoardAnimation() {
     elements.cells.forEach(cell => {
         cell.classList.remove("shuffling");
     });
@@ -250,29 +205,31 @@ export function stopBoardAnimation() {
 
 
 /**
- * Highlight matched game board cells.
+ * Highlight matching game cells.
  *
  * @param {number[]} matchedIndexes
  */
-export function highlightMatchedCells(matchedIndexes) {
+function highlightMatchedCells(matchedIndexes) {
+    if (!Array.isArray(matchedIndexes)) {
+        return;
+    }
 
-    elements.cells.forEach((cell, index) => {
-
-        cell.classList.toggle(
-            "matched",
-            Array.isArray(matchedIndexes) &&
-            matchedIndexes.includes(index)
-        );
-
+    matchedIndexes.forEach(index => {
+        if (
+            Number.isInteger(index) &&
+            index >= 0 &&
+            index < elements.cells.length
+        ) {
+            elements.cells[index].classList.add("matched");
+        }
     });
 }
 
 
 /**
- * Clear all matched cell highlights.
+ * Remove all matching highlights.
  */
-export function clearMatchedCells() {
-
+function clearMatchedCells() {
     elements.cells.forEach(cell => {
         cell.classList.remove("matched");
     });
@@ -280,22 +237,16 @@ export function clearMatchedCells() {
 
 
 /* ============================================================
-   5. GAME MESSAGE COMPONENT
+   5. GAME MESSAGE
    ============================================================ */
 
 /**
- * Display a game message.
+ * Display a game status message.
  *
  * @param {string} message
- * @param {"default"|"win"|"lose"|"warning"} type
+ * @param {string} type
  */
-export function showGameMessage(message, type = "default") {
-
-    if (!elements.result) {
-        console.error("Game result element not found.");
-        return;
-    }
-
+function showGameMessage(message, type = "default") {
     const allowedTypes = [
         "default",
         "win",
@@ -303,146 +254,124 @@ export function showGameMessage(message, type = "default") {
         "warning"
     ];
 
-    if (!allowedTypes.includes(type)) {
-        type = "default";
-    }
+    const messageType = allowedTypes.includes(type)
+        ? type
+        : "default";
 
     elements.result.textContent = message;
-    elements.result.dataset.status = type;
+    elements.result.dataset.status = messageType;
 }
 
 
 /* ============================================================
-   6. BUTTON COMPONENTS
+   6. GAME BUTTON CONTROLS
    ============================================================ */
 
 /**
- * Update the shuffle button state.
+ * Enable or disable the shuffle button.
  *
  * @param {boolean} disabled
  */
-export function setSpinButtonDisabled(disabled) {
-
-    if (!elements.spinButton) {
-        console.error("Shuffle button not found.");
-        return;
-    }
-
-    elements.spinButton.disabled = Boolean(disabled);
+function setSpinButtonDisabled(disabled) {
+    elements.spinButton.disabled = disabled;
 }
 
 
 /**
- * Update the shuffle button label.
+ * Update shuffle button label.
  *
  * @param {string} label
  */
-export function updateSpinButtonLabel(label) {
-
-    if (!elements.spinButton) {
-        console.error("Shuffle button not found.");
-        return;
-    }
-
+function updateSpinButtonLabel(label) {
     elements.spinButton.textContent = label;
 }
 
 
 /* ============================================================
-   7. SCREEN NAVIGATION COMPONENT
+   7. SCREEN NAVIGATION
    ============================================================ */
 
 /**
  * Display the selected application screen.
  *
- * @param {"home"|"play"|"collection"|"achievements"} screenName
+ * @param {string} screenName
  */
-export function showScreen(screenName) {
-
+function showScreen(screenName) {
     const selectedScreen = elements.screens[screenName];
 
     if (!selectedScreen) {
-        console.error("Invalid application screen:", screenName);
-        return false;
-    }
-
-    Object.entries(elements.screens).forEach(
-        ([name, screen]) => {
-
-            const isActive = name === screenName;
-
-            screen.classList.toggle("active", isActive);
-        }
-    );
-
-    elements.menuButtons.forEach(button => {
-
-        const isActive =
-            button.dataset.menu === screenName;
-
-        button.classList.toggle("active", isActive);
-
-        button.setAttribute(
-            "aria-current",
-            isActive ? "page" : "false"
-        );
-    });
-
-    return true;
-}
-
-
-/* ============================================================
-   8. ACHIEVEMENT COMPONENT
-   ============================================================ */
-
-/**
- * Update an achievement status display.
- *
- * @param {string} achievementName
- * @param {boolean} unlocked
- */
-export function updateAchievementStatus(
-    achievementName,
-    unlocked
-) {
-
-    const achievement =
-        elements.achievements[achievementName];
-
-    if (!achievement) {
         console.error(
-            "Achievement element not found:",
-            achievementName
+            `Unknown screen: ${screenName}`
         );
 
         return;
     }
 
-    const isUnlocked = Boolean(unlocked);
+    Object.values(elements.screens).forEach(screen => {
+        screen.classList.remove("active");
+    });
 
-    achievement.textContent =
-        isUnlocked ? "UNLOCKED" : "LOCKED";
+    selectedScreen.classList.add("active");
+
+    elements.menuButtons.forEach(button => {
+        const isActive =
+            button.dataset.menu === screenName;
+
+        button.classList.toggle("active", isActive);
+
+        if (isActive) {
+            button.setAttribute("aria-current", "page");
+        } else {
+            button.removeAttribute("aria-current");
+        }
+    });
+}
+
+
+/* ============================================================
+   8. ACHIEVEMENT MANAGEMENT
+   ============================================================ */
+
+/**
+ * Update achievement status.
+ *
+ * @param {string} achievementName
+ * @param {boolean} unlocked
+ */
+function updateAchievementStatus(achievementName, unlocked) {
+    const achievement =
+        elements.achievements[achievementName];
+
+    if (!achievement) {
+        console.error(
+            `Unknown achievement: ${achievementName}`
+        );
+
+        return;
+    }
+
+    achievement.textContent = unlocked
+        ? "UNLOCKED"
+        : "LOCKED";
 
     achievement.classList.toggle(
         "unlocked",
-        isUnlocked
+        unlocked
     );
 }
 
 
 /* ============================================================
-   9. GAME INTERFACE INITIALIZATION
+   9. COMPONENT INITIALIZATION
    ============================================================ */
 
 /**
- * Initialize the game interface with default values.
+ * Initialize all interface components.
  *
  * @param {number} initialBalance
  * @returns {boolean}
  */
-export function initializeComponents(initialBalance) {
-
+function initializeComponents(initialBalance) {
     if (!validateComponents()) {
         return false;
     }
@@ -450,17 +379,17 @@ export function initializeComponents(initialBalance) {
     updateBalanceDisplay(initialBalance);
 
     updateScoreDisplay(0);
-
     updateRoundScore(0);
 
-    updateBoard([
+    const defaultSymbols = [
         "🍒", "🍋", "🍇",
         "⭐", "🍉", "💎",
         "🍇", "🍒", "⭐"
-    ]);
+    ];
+
+    updateBoard(defaultSymbols);
 
     clearMatchedCells();
-
     stopBoardAnimation();
 
     showGameMessage(
@@ -469,30 +398,45 @@ export function initializeComponents(initialBalance) {
     );
 
     updateSpinButtonLabel("SHUFFLE");
-
     setSpinButtonDisabled(false);
 
     updateAchievementStatus("firstGame", false);
-
     updateAchievementStatus("scoreCollector", false);
-
     updateAchievementStatus("dedicatedPlayer", false);
 
     showScreen("home");
-
-    console.log(
-        "Lucky Slot UI components initialized successfully."
-    );
 
     return true;
 }
 
 
 /* ============================================================
-   10. COMPONENT EXPORTS
+   10. MODULE EXPORTS
    ============================================================ */
 
-/**
- * Export the component element references.
- */
-export { elements };
+export {
+    validateComponents,
+    initializeComponents,
+
+    updateBalanceDisplay,
+    updateScoreDisplay,
+    updateRoundScore,
+
+    updateBoard,
+
+    startBoardAnimation,
+    stopBoardAnimation,
+
+    highlightMatchedCells,
+    clearMatchedCells,
+
+    showGameMessage,
+
+    setSpinButtonDisabled,
+    updateSpinButtonLabel,
+
+    showScreen,
+    updateAchievementStatus,
+
+    elements
+};
