@@ -2,26 +2,23 @@
 /**
  * ============================================================
  * PROJECT: LUCKY SLOT
- * MODULE: UI COMPONENTS
+ * MODULE: UI COMPONENT MANAGER
  * FILE: components.js
- * VERSION: 2.1.0
+ * VERSION: 3.0.0
  * ============================================================
  *
  * PURPOSE:
- * Manages DOM elements and visual updates for Lucky Slot.
+ * Manages the user interface components of the slot machine.
  *
  * RESPONSIBILITIES:
+ * - Manage the three slot reels.
+ * - Update symbols displayed on each reel.
+ * - Control reel spinning and stopping animations.
+ * - Highlight winning symbols on the center payline.
+ * - Manage navigation, scores, coins, and achievements.
  * - Validate required HTML components.
- * - Manage player information displays.
- * - Update the 3x3 game board.
- * - Control falling symbol animations.
- * - Highlight matching symbols.
- * - Manage screen navigation.
- * - Update achievement indicators.
- *
  * ============================================================
  */
-
 
 /* ============================================================
    1. DOM ELEMENT REFERENCES
@@ -38,11 +35,13 @@ const elements = {
     resetButton: document.getElementById("resetButton"),
     startGameButton: document.getElementById("startGameButton"),
 
-    gameBoard: document.getElementById("gameBoard"),
+    gameBoard: document.getElementById("slotMachine"),
 
-    cells: Array.from(
-        document.querySelectorAll(".game-cell")
-    ),
+    reels: [
+        document.getElementById("reel0"),
+        document.getElementById("reel1"),
+        document.getElementById("reel2")
+    ],
 
     menuButtons: Array.from(
         document.querySelectorAll(".menu-button")
@@ -62,17 +61,30 @@ const elements = {
     }
 };
 
+/* ============================================================
+   2. REEL SYMBOL REFERENCES
+   ============================================================ */
+
+const reelSymbols = elements.reels.map((reel) => {
+    if (!reel) {
+        return [];
+    }
+
+    return Array.from(
+        reel.querySelectorAll(".reel-symbol")
+    );
+});
 
 /* ============================================================
-   2. COMPONENT VALIDATION
+   3. COMPONENT VALIDATION
    ============================================================ */
 
 /**
- * Validate all required interface elements.
+ * Checks whether all required interface elements exist.
  *
  * @returns {boolean}
  */
-function validateComponents() {
+export function validateComponents() {
     const requiredElements = [
         elements.balance,
         elements.totalScore,
@@ -81,13 +93,11 @@ function validateComponents() {
         elements.spinButton,
         elements.resetButton,
         elements.startGameButton,
-        elements.gameBoard,
-        ...Object.values(elements.screens),
-        ...Object.values(elements.achievements)
+        elements.gameBoard
     ];
 
     const missingElements = requiredElements.some(
-        element => !element
+        (element) => !element
     );
 
     if (missingElements) {
@@ -98,17 +108,59 @@ function validateComponents() {
         return false;
     }
 
-    if (elements.cells.length !== 9) {
+    if (elements.reels.length !== 3) {
         console.error(
-            "Lucky Slot requires exactly 9 game cells."
+            "Lucky Slot: Exactly three reels are required."
         );
 
         return false;
     }
 
+    for (let index = 0; index < 3; index++) {
+        if (!elements.reels[index]) {
+            console.error(
+                `Lucky Slot: Reel ${index + 1} was not found.`
+            );
+
+            return false;
+        }
+
+        if (reelSymbols[index].length !== 3) {
+            console.error(
+                `Lucky Slot: Reel ${index + 1} must contain three symbols.`
+            );
+
+            return false;
+        }
+    }
+
     if (elements.menuButtons.length !== 4) {
         console.error(
-            "Lucky Slot requires exactly 4 navigation buttons."
+            "Lucky Slot: Four navigation buttons are required."
+        );
+
+        return false;
+    }
+
+    const missingScreens = Object.values(
+        elements.screens
+    ).some((screen) => !screen);
+
+    if (missingScreens) {
+        console.error(
+            "Lucky Slot: One or more application screens are missing."
+        );
+
+        return false;
+    }
+
+    const missingAchievements = Object.values(
+        elements.achievements
+    ).some((achievement) => !achievement);
+
+    if (missingAchievements) {
+        console.error(
+            "Lucky Slot: Achievement elements are missing."
         );
 
         return false;
@@ -117,234 +169,312 @@ function validateComponents() {
     return true;
 }
 
-
 /* ============================================================
-   3. PLAYER INFORMATION
+   4. PLAYER INFORMATION
    ============================================================ */
 
 /**
- * Update virtual coin balance.
+ * Updates the virtual coin balance.
  *
  * @param {number} balance
  */
-function updateBalanceDisplay(balance) {
-    elements.balance.textContent =
-        Math.max(0, balance).toLocaleString("id-ID");
+export function updateBalanceDisplay(balance) {
+    elements.balance.textContent = Number(balance).toLocaleString(
+        "en-US"
+    );
 }
 
-
 /**
- * Update total player score.
+ * Updates the player's total score.
  *
  * @param {number} score
  */
-function updateScoreDisplay(score) {
-    elements.totalScore.textContent =
-        Math.max(0, score).toLocaleString("id-ID");
+export function updateScoreDisplay(score) {
+    elements.totalScore.textContent = Number(score).toLocaleString(
+        "en-US"
+    );
 }
 
-
 /**
- * Update current round score.
+ * Updates the current round score.
  *
  * @param {number} score
  */
-function updateRoundScore(score) {
-    elements.roundScore.textContent =
-        Math.max(0, score).toLocaleString("id-ID");
+export function updateRoundScore(score) {
+    elements.roundScore.textContent = Number(score).toLocaleString(
+        "en-US"
+    );
 }
-
 
 /* ============================================================
-   4. GAME BOARD MANAGEMENT
+   5. REEL SYMBOL MANAGEMENT
    ============================================================ */
 
 /**
- * Update all nine board symbols.
+ * Updates all three visible symbols in a reel.
  *
+ * @param {number} reelIndex
  * @param {string[]} symbols
  */
-function updateBoard(symbols) {
-    if (!Array.isArray(symbols) || symbols.length !== 9) {
+export function updateReelSymbols(reelIndex, symbols) {
+    const reel = reelSymbols[reelIndex];
+
+    if (!reel || !Array.isArray(symbols)) {
         console.error(
-            "Invalid game board data."
+            "Lucky Slot: Invalid reel index or symbol data."
         );
 
         return;
     }
 
-    elements.cells.forEach((cell, index) => {
-        cell.textContent = symbols[index];
-    });
-}
+    if (symbols.length !== 3) {
+        console.error(
+            "Lucky Slot: Each reel requires exactly three symbols."
+        );
 
-
-/**
- * Start falling symbol animation.
- *
- * Adds the shuffling class to every game cell.
- */
-function startBoardAnimation() {
-    elements.cells.forEach(cell => {
-        cell.classList.remove("matched");
-        cell.classList.add("shuffling");
-    });
-}
-
-
-/**
- * Stop falling symbol animation.
- *
- * Removes the shuffling class from every game cell.
- */
-function stopBoardAnimation() {
-    elements.cells.forEach(cell => {
-        cell.classList.remove("shuffling");
-    });
-}
-
-
-/**
- * Highlight matching game cells.
- *
- * @param {number[]} matchedIndexes
- */
-function highlightMatchedCells(matchedIndexes) {
-    if (!Array.isArray(matchedIndexes)) {
         return;
     }
 
-    matchedIndexes.forEach(index => {
-        if (
-            Number.isInteger(index) &&
-            index >= 0 &&
-            index < elements.cells.length
-        ) {
-            elements.cells[index].classList.add("matched");
+    reel.forEach((element, index) => {
+        element.textContent = symbols[index];
+    });
+}
+
+/**
+ * Updates all three reels.
+ *
+ * @param {string[][]} reels
+ */
+export function updateAllReels(reels) {
+    if (!Array.isArray(reels) || reels.length !== 3) {
+        console.error(
+            "Lucky Slot: Invalid reel configuration."
+        );
+
+        return;
+    }
+
+    reels.forEach((symbols, index) => {
+        updateReelSymbols(index, symbols);
+    });
+}
+
+/**
+ * Returns the three symbols currently displayed
+ * on the center payline.
+ *
+ * @returns {string[]}
+ */
+export function getPaylineSymbols() {
+    return reelSymbols.map((reel) => {
+        return reel[1]?.textContent || "";
+    });
+}
+
+/* ============================================================
+   6. REEL ANIMATION CONTROL
+   ============================================================ */
+
+/**
+ * Starts the spinning animation for one reel.
+ *
+ * @param {number} reelIndex
+ */
+export function startReelAnimation(reelIndex) {
+    const reel = elements.reels[reelIndex];
+
+    if (!reel) {
+        return;
+    }
+
+    reel.classList.remove("stopped");
+    reel.classList.add("spinning");
+}
+
+/**
+ * Stops the animation for one reel.
+ *
+ * @param {number} reelIndex
+ */
+export function stopReelAnimation(reelIndex) {
+    const reel = elements.reels[reelIndex];
+
+    if (!reel) {
+        return;
+    }
+
+    reel.classList.remove("spinning");
+
+    // Restart the stop animation.
+    reel.classList.remove("stopped");
+
+    void reel.offsetWidth;
+
+    reel.classList.add("stopped");
+}
+
+/**
+ * Starts all three reels.
+ */
+export function startAllReels() {
+    elements.reels.forEach((reel, index) => {
+        startReelAnimation(index);
+    });
+}
+
+/**
+ * Stops all three reels.
+ */
+export function stopAllReels() {
+    elements.reels.forEach((reel, index) => {
+        stopReelAnimation(index);
+    });
+}
+
+/**
+ * Removes all reel animation classes.
+ */
+export function clearReelAnimations() {
+    elements.reels.forEach((reel) => {
+        if (!reel) {
+            return;
+        }
+
+        reel.classList.remove("spinning", "stopped");
+    });
+}
+
+/* ============================================================
+   7. WINNING SYMBOL HIGHLIGHT
+   ============================================================ */
+
+/**
+ * Highlights the three center payline symbols.
+ */
+export function highlightWinningSymbols() {
+    reelSymbols.forEach((reel) => {
+        const centerSymbol = reel[1];
+
+        if (centerSymbol) {
+            centerSymbol.classList.add("winning");
         }
     });
 }
 
-
 /**
- * Remove all matching highlights.
+ * Removes winning highlights from all symbols.
  */
-function clearMatchedCells() {
-    elements.cells.forEach(cell => {
-        cell.classList.remove("matched");
+export function clearWinningSymbols() {
+    reelSymbols.forEach((reel) => {
+        reel.forEach((symbol) => {
+            symbol.classList.remove("winning");
+        });
     });
 }
 
-
 /* ============================================================
-   5. GAME MESSAGE
+   8. GAME MESSAGES
    ============================================================ */
 
 /**
- * Display a game status message.
+ * Displays a game message.
  *
  * @param {string} message
  * @param {string} type
  */
-function showGameMessage(message, type = "default") {
-    const allowedTypes = [
-        "default",
-        "win",
-        "lose",
-        "warning"
-    ];
-
-    const messageType = allowedTypes.includes(type)
-        ? type
-        : "default";
-
+export function showGameMessage(message, type = "normal") {
     elements.result.textContent = message;
-    elements.result.dataset.status = messageType;
+
+    elements.result.classList.remove(
+        "win",
+        "lose"
+    );
+
+    if (type === "win") {
+        elements.result.classList.add("win");
+    }
+
+    if (type === "lose") {
+        elements.result.classList.add("lose");
+    }
 }
 
-
 /* ============================================================
-   6. GAME BUTTON CONTROLS
+   9. SPIN BUTTON MANAGEMENT
    ============================================================ */
 
 /**
- * Enable or disable the shuffle button.
+ * Enables or disables the spin button.
  *
  * @param {boolean} disabled
  */
-function setSpinButtonDisabled(disabled) {
+export function setSpinButtonDisabled(disabled) {
     elements.spinButton.disabled = disabled;
 }
 
-
 /**
- * Update shuffle button label.
+ * Changes the spin button label.
  *
  * @param {string} label
  */
-function updateSpinButtonLabel(label) {
+export function updateSpinButtonLabel(label) {
     elements.spinButton.textContent = label;
 }
 
-
 /* ============================================================
-   7. SCREEN NAVIGATION
+   10. NAVIGATION MANAGEMENT
    ============================================================ */
 
 /**
- * Display the selected application screen.
+ * Displays the selected application screen.
  *
  * @param {string} screenName
  */
-function showScreen(screenName) {
+export function showScreen(screenName) {
     const selectedScreen = elements.screens[screenName];
 
     if (!selectedScreen) {
         console.error(
-            `Unknown screen: ${screenName}`
+            `Lucky Slot: Screen "${screenName}" was not found.`
         );
 
         return;
     }
 
-    Object.values(elements.screens).forEach(screen => {
+    Object.values(elements.screens).forEach((screen) => {
         screen.classList.remove("active");
     });
 
     selectedScreen.classList.add("active");
 
-    elements.menuButtons.forEach(button => {
+    elements.menuButtons.forEach((button) => {
         const isActive =
             button.dataset.menu === screenName;
 
         button.classList.toggle("active", isActive);
-
-        if (isActive) {
-            button.setAttribute("aria-current", "page");
-        } else {
-            button.removeAttribute("aria-current");
-        }
     });
 }
 
-
 /* ============================================================
-   8. ACHIEVEMENT MANAGEMENT
+   11. ACHIEVEMENT MANAGEMENT
    ============================================================ */
 
 /**
- * Update achievement status.
+ * Updates an achievement status.
  *
  * @param {string} achievementName
  * @param {boolean} unlocked
  */
-function updateAchievementStatus(achievementName, unlocked) {
+export function updateAchievementStatus(
+    achievementName,
+    unlocked
+) {
     const achievement =
         elements.achievements[achievementName];
 
     if (!achievement) {
         console.error(
-            `Unknown achievement: ${achievementName}`
+            `Lucky Slot: Achievement "${achievementName}" was not found.`
         );
 
         return;
@@ -360,44 +490,32 @@ function updateAchievementStatus(achievementName, unlocked) {
     );
 }
 
-
 /* ============================================================
-   9. COMPONENT INITIALIZATION
+   12. COMPONENT INITIALIZATION
    ============================================================ */
 
 /**
- * Initialize all interface components.
+ * Initializes all interface components.
  *
  * @param {number} initialBalance
- * @returns {boolean}
  */
-function initializeComponents(initialBalance) {
+export function initializeComponents(initialBalance = 0) {
     if (!validateComponents()) {
-        return false;
+        throw new Error(
+            "Lucky Slot initialization failed. Check the HTML structure."
+        );
     }
 
     updateBalanceDisplay(initialBalance);
-
     updateScoreDisplay(0);
     updateRoundScore(0);
 
-    const defaultSymbols = [
-        "🍒", "🍋", "🍇",
-        "⭐", "🍉", "💎",
-        "🍇", "🍒", "⭐"
-    ];
+    clearReelAnimations();
+    clearWinningSymbols();
 
-    updateBoard(defaultSymbols);
+    showGameMessage("Ready to spin!");
 
-    clearMatchedCells();
-    stopBoardAnimation();
-
-    showGameMessage(
-        "READY TO PLAY!",
-        "default"
-    );
-
-    updateSpinButtonLabel("SHUFFLE");
+    updateSpinButtonLabel("🎰 SPIN");
     setSpinButtonDisabled(false);
 
     updateAchievementStatus("firstGame", false);
@@ -405,38 +523,12 @@ function initializeComponents(initialBalance) {
     updateAchievementStatus("dedicatedPlayer", false);
 
     showScreen("home");
-
-    return true;
 }
 
-
 /* ============================================================
-   10. MODULE EXPORTS
+   13. MODULE EXPORTS
    ============================================================ */
 
 export {
-    validateComponents,
-    initializeComponents,
-
-    updateBalanceDisplay,
-    updateScoreDisplay,
-    updateRoundScore,
-
-    updateBoard,
-
-    startBoardAnimation,
-    stopBoardAnimation,
-
-    highlightMatchedCells,
-    clearMatchedCells,
-
-    showGameMessage,
-
-    setSpinButtonDisabled,
-    updateSpinButtonLabel,
-
-    showScreen,
-    updateAchievementStatus,
-
     elements
 };
