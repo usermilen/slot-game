@@ -9,11 +9,11 @@
     <meta name="theme-color" content="#171326">
 
     <!-- Page Information -->
-    <title>Lucky Slot - Arcade Puzzle Game</title>
+    <title>Lucky Slot - Classic Slot Machine</title>
 
     <meta
         name="description"
-        content="Play Lucky Slot, a casual arcade puzzle game. Match symbols, collect scores, and unlock achievements."
+        content="Play Lucky Slot, a casual classic slot machine game. Spin the reels, match symbols, collect virtual coins, and unlock achievements."
     >
 
     <!-- Stylesheet -->
@@ -34,39 +34,23 @@
         <!-- Main Navigation -->
         <nav class="main-menu" aria-label="Main navigation">
 
-            <button
-                type="button"
-                class="menu-button active"
-                id="homeMenuButton"
-                data-menu="home"
-            >
+            <button type="button" class="menu-button active"
+                id="homeMenuButton" data-menu="home">
                 🏠 HOME
             </button>
 
-            <button
-                type="button"
-                class="menu-button"
-                id="playMenuButton"
-                data-menu="play"
-            >
+            <button type="button" class="menu-button"
+                id="playMenuButton" data-menu="play">
                 🎮 PLAY
             </button>
 
-            <button
-                type="button"
-                class="menu-button"
-                id="collectionMenuButton"
-                data-menu="collection"
-            >
+            <button type="button" class="menu-button"
+                id="collectionMenuButton" data-menu="collection">
                 🎁 COLLECTION
             </button>
 
-            <button
-                type="button"
-                class="menu-button"
-                id="achievementMenuButton"
-                data-menu="achievements"
-            >
+            <button type="button" class="menu-button"
+                id="achievementMenuButton" data-menu="achievements">
                 🏆 ACHIEVEMENTS
             </button>
 
@@ -76,51 +60,35 @@
         <section class="player-info">
 
             <div class="balance-box">
-                <span class="balance-label">
-                    GAME COINS
-                </span>
-
-                <h2 id="balance">1,000</h2>
-
+                <span class="balance-label">GAME COINS</span>
+                <h2 id="balance">0</h2>
                 <small>Virtual Points Only</small>
             </div>
 
             <div class="score-box">
-                <span class="score-label">
-                    TOTAL SCORE
-                </span>
-
+                <span class="score-label">TOTAL SCORE</span>
                 <h2 id="totalScore">0</h2>
-
                 <small>Personal Record</small>
             </div>
 
         </section>
 
         <!-- Home Screen -->
-        <section
-            class="screen active"
-            id="homeScreen"
-        >
+        <section class="screen active" id="homeScreen">
 
             <div class="welcome-panel">
 
-                <div class="welcome-icon">
-                    🎮
-                </div>
+                <div class="welcome-icon">🎰</div>
 
                 <h2>WELCOME TO LUCKY SLOT!</h2>
 
                 <p>
-                    Match colorful symbols, collect points,
-                    and complete exciting achievements.
+                    Spin the reels, match lucky symbols,
+                    collect virtual coins, and unlock achievements.
                 </p>
 
-                <button
-                    type="button"
-                    class="primary-button"
-                    id="startGameButton"
-                >
+                <button type="button" class="primary-button"
+                    id="startGameButton">
                     START PLAYING
                 </button>
 
@@ -129,15 +97,15 @@
             <div class="feature-grid">
 
                 <article class="feature-card">
-                    <span>🎯</span>
-                    <h3>Match Symbols</h3>
-                    <p>Find matching patterns on the game board.</p>
+                    <span>🎰</span>
+                    <h3>Spin the Reels</h3>
+                    <p>Watch three reels spin and stop one by one.</p>
                 </article>
 
                 <article class="feature-card">
-                    <span>⭐</span>
-                    <h3>Collect Scores</h3>
-                    <p>Earn points through puzzle combinations.</p>
+                    <span>💎</span>
+                    <h3>Match Symbols</h3>
+                    <p>Match symbols on the center payline.</p>
                 </article>
 
                 <article class="feature-card">
@@ -151,44 +119,74 @@
         </section>
 
         <!-- Play Screen -->
-        <section
-            class="screen"
-            id="playScreen"
-        >
+        <section class="screen" id="playScreen">
 
             <div class="screen-header">
-                <h2>🎮 SYMBOL MATCH</h2>
-                <p>Match three or more identical symbols!</p>
+                <h2>🎰 CLASSIC SLOT</h2>
+                <p>Match three symbols on the center line!</p>
             </div>
 
-            <!-- Game Board -->
-            <div
-                class="game-board"
-                id="gameBoard"
-                aria-label="Three by three symbol game board"
-            >
+            <!-- Slot Machine -->
+            <div class="slot-machine" id="slotMachine">
 
-                <div class="game-cell" data-cell="0">🍒</div>
-                <div class="game-cell" data-cell="1">🍋</div>
-                <div class="game-cell" data-cell="2">🍇</div>
+                <div class="slot-machine-top">
+                    <span>★ LUCKY SLOT ★</span>
+                </div>
 
-                <div class="game-cell" data-cell="3">⭐</div>
-                <div class="game-cell" data-cell="4">🍉</div>
-                <div class="game-cell" data-cell="5">💎</div>
+                <!-- Reel Window -->
+                <div class="reel-window">
 
-                <div class="game-cell" data-cell="6">🍇</div>
-                <div class="game-cell" data-cell="7">🍒</div>
-                <div class="game-cell" data-cell="8">⭐</div>
+                    <!-- Payline Indicator -->
+                    <div class="payline-indicator" aria-hidden="true"></div>
 
+                    <!-- Reel One -->
+                    <div class="reel" id="reel0"
+                        aria-label="First reel">
+
+                        <div class="reel-symbol" data-position="0">🍒</div>
+                        <div class="reel-symbol payline-symbol" data-position="1">🍋</div>
+                        <div class="reel-symbol" data-position="2">🍇</div>
+
+                    </div>
+
+                    <!-- Reel Two -->
+                    <div class="reel" id="reel1"
+                        aria-label="Second reel">
+
+                        <div class="reel-symbol" data-position="0">⭐</div>
+                        <div class="reel-symbol payline-symbol" data-position="1">🍒</div>
+                        <div class="reel-symbol" data-position="2">🍉</div>
+
+                    </div>
+
+                    <!-- Reel Three -->
+                    <div class="reel" id="reel2"
+                        aria-label="Third reel">
+
+                        <div class="reel-symbol" data-position="0">💎</div>
+                        <div class="reel-symbol payline-symbol" data-position="1">🍋</div>
+                        <div class="reel-symbol" data-position="2">⭐</div>
+
+                    </div>
+
+                </div>
+
+                <div class="slot-machine-bottom">
+                    <span>GOOD LUCK!</span>
+                </div>
+
+            </div>
+
+            <!-- Payline Information -->
+            <div class="payline-info">
+                <span>➜</span>
+                <strong>PAYLINE</strong>
+                <span>➜</span>
             </div>
 
             <!-- Game Message -->
-            <div
-                class="result"
-                id="result"
-                aria-live="polite"
-            >
-                Ready to play!
+            <div class="result" id="result" aria-live="polite">
+                Ready to spin!
             </div>
 
             <!-- Game Information -->
@@ -209,19 +207,15 @@
             <!-- Game Controls -->
             <div class="game-controls">
 
-                <button
-                    type="button"
+                <button type="button"
                     id="spinButton"
-                    class="spin-button"
-                >
-                    SHUFFLE
+                    class="spin-button">
+                    🎰 SPIN
                 </button>
 
-                <button
-                    type="button"
+                <button type="button"
                     id="resetButton"
-                    class="reset-button"
-                >
+                    class="reset-button">
                     RESET GAME
                 </button>
 
@@ -230,14 +224,11 @@
         </section>
 
         <!-- Collection Screen -->
-        <section
-            class="screen"
-            id="collectionScreen"
-        >
+        <section class="screen" id="collectionScreen">
 
             <div class="screen-header">
                 <h2>🎁 SYMBOL COLLECTION</h2>
-                <p>Discover and collect game symbols.</p>
+                <p>Discover the symbols of Lucky Slot.</p>
             </div>
 
             <div class="collection-grid">
@@ -254,10 +245,7 @@
         </section>
 
         <!-- Achievements Screen -->
-        <section
-            class="screen"
-            id="achievementsScreen"
-        >
+        <section class="screen" id="achievementsScreen">
 
             <div class="screen-header">
                 <h2>🏆 ACHIEVEMENTS</h2>
@@ -269,8 +257,8 @@
                 <article class="achievement-item">
                     <span>🎯</span>
                     <div>
-                        <h3>First Game</h3>
-                        <p>Play your first round.</p>
+                        <h3>First Spin</h3>
+                        <p>Spin the reels for the first time.</p>
                     </div>
                     <strong id="firstGameStatus">LOCKED</strong>
                 </article>
@@ -288,7 +276,7 @@
                     <span>🏆</span>
                     <div>
                         <h3>Dedicated Player</h3>
-                        <p>Play 10 rounds.</p>
+                        <p>Complete 10 spins.</p>
                     </div>
                     <strong id="roundAchievementStatus">LOCKED</strong>
                 </article>
@@ -299,35 +287,27 @@
 
         <!-- Application Footer -->
         <footer class="game-footer">
-            <p>Lucky Slot - Arcade Puzzle Game</p>
+            <p>Lucky Slot - Classic Slot Machine</p>
             <p>Virtual Points Only • No Real Money</p>
-            <p>Version 0.1.0</p>
+            <p>Version 0.2.0</p>
         </footer>
 
     </main>
 
     <!-- Reset Confirmation Modal -->
-    <div
-        class="modal-overlay"
+    <div class="modal-overlay"
         id="resetModal"
-        aria-hidden="true"
-    >
+        aria-hidden="true">
 
-        <div
-            class="modal-dialog"
+        <div class="modal-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="resetModalTitle"
-            aria-describedby="resetModalMessage"
-        >
+            aria-describedby="resetModalMessage">
 
-            <div class="modal-icon">
-                🔄
-            </div>
+            <div class="modal-icon">🔄</div>
 
-            <h2 id="resetModalTitle">
-                RESET GAME?
-            </h2>
+            <h2 id="resetModalTitle">RESET GAME?</h2>
 
             <p id="resetModalMessage">
                 Are you sure you want to reset your game?
@@ -336,19 +316,15 @@
 
             <div class="modal-actions">
 
-                <button
-                    type="button"
+                <button type="button"
                     id="cancelResetButton"
-                    class="modal-cancel-button"
-                >
+                    class="modal-cancel-button">
                     CANCEL
                 </button>
 
-                <button
-                    type="button"
+                <button type="button"
                     id="confirmResetButton"
-                    class="modal-confirm-button"
-                >
+                    class="modal-confirm-button">
                     RESET GAME
                 </button>
 
@@ -359,10 +335,7 @@
     </div>
 
     <!-- Game Application -->
-    <script
-        type="module"
-        src="script.js"
-    ></script>
+    <script type="module" src="script.js"></script>
 
 </body>
 
