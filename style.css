@@ -2,7 +2,7 @@
 /**
  * Lucky Slot
  * File: style.css
- * Version: 1.0
+ * Version: 1.1
  *
  * Purpose:
  * Provides the visual design and responsive layout
@@ -336,7 +336,153 @@ button:active:not(:disabled) {
 }
 
 /* =========================================================
-   13. RESPONSIVE DESIGN
+   13. RESET CONFIRMATION MODAL
+   ========================================================= */
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.modal-dialog {
+    width: 100%;
+    max-width: 340px;
+
+    padding: 28px 22px;
+
+    background: linear-gradient(
+        145deg,
+        #35264b,
+        #211a32
+    );
+
+    border: 1px solid #8d61bd;
+    border-radius: 20px;
+
+    box-shadow:
+        0 15px 50px rgba(0, 0, 0, 0.6),
+        0 0 25px rgba(183, 106, 255, 0.15);
+
+    text-align: center;
+
+    transform: translateY(20px) scale(0.95);
+
+    transition: transform 0.25s ease;
+}
+
+.modal-overlay.active .modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+.modal-icon {
+    width: 65px;
+    height: 65px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin: 0 auto 18px;
+
+    background: rgba(183, 106, 255, 0.15);
+    border: 1px solid rgba(183, 106, 255, 0.4);
+    border-radius: 50%;
+
+    font-size: 30px;
+}
+
+.modal-dialog h2 {
+    color: var(--color-gold);
+
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 1px;
+
+    margin-bottom: 12px;
+}
+
+.modal-dialog p {
+    color: #c5bfd0;
+
+    font-size: 13px;
+    line-height: 1.7;
+
+    margin-bottom: 25px;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.modal-actions button {
+    flex: 1;
+    width: auto;
+
+    padding: 13px 8px;
+
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+/* Cancel Button */
+
+.modal-cancel-button {
+    background: #453958;
+    color: #ddd;
+
+    border: 1px solid #665477;
+}
+
+.modal-cancel-button:hover {
+    background: #554469;
+}
+
+/* Confirm Button */
+
+.modal-confirm-button {
+    background: linear-gradient(
+        135deg,
+        #d7a83f,
+        #a87519
+    );
+
+    color: #21172a;
+
+    box-shadow: 0 4px 12px rgba(215, 168, 63, 0.2);
+}
+
+.modal-confirm-button:hover {
+    box-shadow: 0 4px 18px rgba(255, 215, 106, 0.35);
+}
+
+/* =========================================================
+   14. RESPONSIVE DESIGN
    ========================================================= */
 
 @media (max-width: 380px) {
@@ -361,10 +507,14 @@ button:active:not(:disabled) {
     .balance-box h2 {
         font-size: 32px;
     }
+
+    .modal-dialog {
+        padding: 24px 18px;
+    }
 }
 
 /* =========================================================
-   14. ACCESSIBILITY
+   15. ACCESSIBILITY
    ========================================================= */
 
 button:focus-visible {
