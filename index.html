@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#171326">
+
+    <title>Lucky Slot - Virtual Slot Machine</title>
+
+    <meta name="description" content="Play Lucky Slot, a simple virtual coin slot machine game.">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="game-container">
+
+        <!-- Game Header -->
+        <header class="game-header">
+            <h1>🎰 LUCKY SLOT</h1>
+            <p>Try Your Luck!</p>
+        </header>
+
+        <!-- Player Balance -->
+        <section class="balance-box">
+            <span class="balance-label">YOUR BALANCE</span>
+
+            <h2 id="balance">1,000</h2>
+
+            <small>Virtual Coins</small>
+        </section>
+
+        <!-- Slot Machine -->
+        <section class="slot-machine">
+
+            <div class="machine-header">
+                <h2>LUCKY MACHINE</h2>
+            </div>
+
+            <!-- Slot Reels -->
+            <div class="reels" id="reels">
+
+                <div class="reel" id="reel1">
+                    🍒
+                </div>
+
+                <div class="reel" id="reel2">
+                    🍋
+                </div>
+
+                <div class="reel" id="reel3">
+                    🍇
+                </div>
+
+            </div>
+
+            <!-- Game Result -->
+            <div class="result" id="result" aria-live="polite">
+                Good Luck!
+            </div>
+
+            <!-- Betting Information -->
+            <div class="bet-info">
+                <span>Spin Cost</span>
+                <strong>10 Coins</strong>
+            </div>
+
+            <!-- Game Controls -->
+            <div class="game-controls">
+
+                <button
+                    type="button"
+                    id="spinButton"
+                    class="spin-button"
+                >
+                    SPIN
+                </button>
+
+                <button
+                    type="button"
+                    id="resetButton"
+                    class="reset-button"
+                >
+                    RESET GAME
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- Game Footer -->
+        <footer class="game-footer">
+            <p>Lucky Slot V1.0</p>
+            <p>Virtual Coins Only</p>
+        </footer>
+
+    </main>
+
+    <!-- Game Script -->
+    <script src="script.js"></script>
+
+</body>
+</html>
