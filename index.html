@@ -9,11 +9,11 @@
     <meta name="theme-color" content="#171326">
 
     <!-- Page Information -->
-    <title>Lucky Slot - Virtual Slot Machine</title>
+    <title>Lucky Slot - Arcade Puzzle Game</title>
 
     <meta
         name="description"
-        content="Play Lucky Slot, a simple virtual coin slot machine game."
+        content="Play Lucky Slot, a casual arcade puzzle game. Match symbols, collect scores, and unlock achievements."
     >
 
     <!-- Stylesheet -->
@@ -22,64 +22,188 @@
 
 <body>
 
-    <!-- Main Game Container -->
+    <!-- Main Application Container -->
     <main class="game-container">
 
-        <!-- Game Header -->
+        <!-- Application Header -->
         <header class="game-header">
             <h1>🎰 LUCKY SLOT</h1>
-            <p>Try Your Luck!</p>
+            <p>PLAY • MATCH • COLLECT</p>
         </header>
 
-        <!-- Player Balance -->
-        <section class="balance-box">
-            <span class="balance-label">
-                YOUR BALANCE
-            </span>
+        <!-- Main Navigation -->
+        <nav class="main-menu" aria-label="Main navigation">
 
-            <h2 id="balance">1,000</h2>
+            <button
+                type="button"
+                class="menu-button active"
+                id="homeMenuButton"
+                data-menu="home"
+            >
+                🏠 HOME
+            </button>
 
-            <small>Virtual Coins</small>
+            <button
+                type="button"
+                class="menu-button"
+                id="playMenuButton"
+                data-menu="play"
+            >
+                🎮 PLAY
+            </button>
+
+            <button
+                type="button"
+                class="menu-button"
+                id="collectionMenuButton"
+                data-menu="collection"
+            >
+                🎁 COLLECTION
+            </button>
+
+            <button
+                type="button"
+                class="menu-button"
+                id="achievementMenuButton"
+                data-menu="achievements"
+            >
+                🏆 ACHIEVEMENTS
+            </button>
+
+        </nav>
+
+        <!-- Player Information -->
+        <section class="player-info">
+
+            <div class="balance-box">
+                <span class="balance-label">
+                    GAME COINS
+                </span>
+
+                <h2 id="balance">1,000</h2>
+
+                <small>Virtual Points Only</small>
+            </div>
+
+            <div class="score-box">
+                <span class="score-label">
+                    TOTAL SCORE
+                </span>
+
+                <h2 id="totalScore">0</h2>
+
+                <small>Personal Record</small>
+            </div>
+
         </section>
 
-        <!-- Slot Machine -->
-        <section class="slot-machine">
+        <!-- Home Screen -->
+        <section
+            class="screen active"
+            id="homeScreen"
+        >
 
-            <!-- Machine Header -->
-            <div class="machine-header">
-                <h2>LUCKY MACHINE</h2>
+            <div class="welcome-panel">
+
+                <div class="welcome-icon">
+                    🎮
+                </div>
+
+                <h2>WELCOME TO LUCKY SLOT!</h2>
+
+                <p>
+                    Match colorful symbols, collect points,
+                    and complete exciting achievements.
+                </p>
+
+                <button
+                    type="button"
+                    class="primary-button"
+                    id="startGameButton"
+                >
+                    START PLAYING
+                </button>
+
             </div>
 
-            <!-- Slot Reels -->
-            <div class="reels" id="reels">
+            <div class="feature-grid">
 
-                <div class="reel" id="reel1">
-                    🍒
-                </div>
+                <article class="feature-card">
+                    <span>🎯</span>
+                    <h3>Match Symbols</h3>
+                    <p>Find matching patterns on the game board.</p>
+                </article>
 
-                <div class="reel" id="reel2">
-                    🍋
-                </div>
+                <article class="feature-card">
+                    <span>⭐</span>
+                    <h3>Collect Scores</h3>
+                    <p>Earn points through puzzle combinations.</p>
+                </article>
 
-                <div class="reel" id="reel3">
-                    🍇
-                </div>
+                <article class="feature-card">
+                    <span>🏆</span>
+                    <h3>Unlock Goals</h3>
+                    <p>Complete achievements as you play.</p>
+                </article>
 
             </div>
 
-            <!-- Game Result -->
+        </section>
+
+        <!-- Play Screen -->
+        <section
+            class="screen"
+            id="playScreen"
+        >
+
+            <div class="screen-header">
+                <h2>🎮 SYMBOL MATCH</h2>
+                <p>Match three or more identical symbols!</p>
+            </div>
+
+            <!-- Game Board -->
+            <div
+                class="game-board"
+                id="gameBoard"
+                aria-label="Three by three symbol game board"
+            >
+
+                <div class="game-cell" data-cell="0">🍒</div>
+                <div class="game-cell" data-cell="1">🍋</div>
+                <div class="game-cell" data-cell="2">🍇</div>
+
+                <div class="game-cell" data-cell="3">⭐</div>
+                <div class="game-cell" data-cell="4">🍉</div>
+                <div class="game-cell" data-cell="5">💎</div>
+
+                <div class="game-cell" data-cell="6">🍇</div>
+                <div class="game-cell" data-cell="7">🍒</div>
+                <div class="game-cell" data-cell="8">⭐</div>
+
+            </div>
+
+            <!-- Game Message -->
             <div
                 class="result"
                 id="result"
                 aria-live="polite"
             >
-                Good Luck!
+                Ready to play!
             </div>
 
-            <!-- Betting Information -->
-            <div class="bet-info">
-                <span>Spin Cost</span>
-                <strong>10 Coins</strong>
+            <!-- Game Information -->
+            <div class="game-info">
+
+                <div>
+                    <span>ROUND SCORE</span>
+                    <strong id="roundScore">0</strong>
+                </div>
+
+                <div>
+                    <span>GAME MODE</span>
+                    <strong>CASUAL</strong>
+                </div>
+
             </div>
 
             <!-- Game Controls -->
@@ -90,7 +214,7 @@
                     id="spinButton"
                     class="spin-button"
                 >
-                    SPIN
+                    SHUFFLE
                 </button>
 
                 <button
@@ -105,10 +229,79 @@
 
         </section>
 
-        <!-- Game Footer -->
+        <!-- Collection Screen -->
+        <section
+            class="screen"
+            id="collectionScreen"
+        >
+
+            <div class="screen-header">
+                <h2>🎁 SYMBOL COLLECTION</h2>
+                <p>Discover and collect game symbols.</p>
+            </div>
+
+            <div class="collection-grid">
+
+                <div class="collection-item">🍒<span>Cherry</span></div>
+                <div class="collection-item">🍋<span>Lemon</span></div>
+                <div class="collection-item">🍇<span>Grapes</span></div>
+                <div class="collection-item">🍉<span>Watermelon</span></div>
+                <div class="collection-item">⭐<span>Star</span></div>
+                <div class="collection-item">💎<span>Diamond</span></div>
+
+            </div>
+
+        </section>
+
+        <!-- Achievements Screen -->
+        <section
+            class="screen"
+            id="achievementsScreen"
+        >
+
+            <div class="screen-header">
+                <h2>🏆 ACHIEVEMENTS</h2>
+                <p>Complete challenges and reach new milestones.</p>
+            </div>
+
+            <div class="achievement-list">
+
+                <article class="achievement-item">
+                    <span>🎯</span>
+                    <div>
+                        <h3>First Game</h3>
+                        <p>Play your first round.</p>
+                    </div>
+                    <strong id="firstGameStatus">LOCKED</strong>
+                </article>
+
+                <article class="achievement-item">
+                    <span>⭐</span>
+                    <div>
+                        <h3>Score Collector</h3>
+                        <p>Reach 100 total points.</p>
+                    </div>
+                    <strong id="scoreAchievementStatus">LOCKED</strong>
+                </article>
+
+                <article class="achievement-item">
+                    <span>🏆</span>
+                    <div>
+                        <h3>Dedicated Player</h3>
+                        <p>Play 10 rounds.</p>
+                    </div>
+                    <strong id="roundAchievementStatus">LOCKED</strong>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- Application Footer -->
         <footer class="game-footer">
-            <p>Lucky Slot V1.0</p>
-            <p>Virtual Coins Only</p>
+            <p>Lucky Slot - Arcade Puzzle Game</p>
+            <p>Virtual Points Only • No Real Money</p>
+            <p>Version 0.1.0</p>
         </footer>
 
     </main>
@@ -119,6 +312,7 @@
         id="resetModal"
         aria-hidden="true"
     >
+
         <div
             class="modal-dialog"
             role="dialog"
@@ -137,7 +331,7 @@
 
             <p id="resetModalMessage">
                 Are you sure you want to reset your game?
-                Your current balance will be restored to 1,000 coins.
+                Your game progress will be restored to its initial state.
             </p>
 
             <div class="modal-actions">
@@ -161,6 +355,7 @@
             </div>
 
         </div>
+
     </div>
 
     <!-- Game Application -->
