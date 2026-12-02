@@ -2,11 +2,11 @@
 /**
  * Lucky Slot
  * File: style.css
- * Version: 2.0
+ * Version: 2.1.0
  *
  * Purpose:
- * Provides the visual design and responsive layout
- * for the Lucky Slot arcade puzzle game.
+ * Provides the visual design, falling symbol animations,
+ * and responsive layout for the Lucky Slot arcade puzzle game.
  */
 
 /* =========================================================
@@ -421,6 +421,8 @@ body {
     border-radius: var(--radius-large);
 
     box-shadow: var(--shadow-main);
+
+    position: relative;
 }
 
 .game-cell {
@@ -446,10 +448,90 @@ body {
         0 4px 10px rgba(0, 0, 0, 0.25);
 
     transition:
-        transform 0.2s ease,
         border-color 0.2s ease,
         box-shadow 0.2s ease;
 }
+
+/* =========================================================
+   11. FALLING SYMBOL ANIMATION
+   ========================================================= */
+
+.game-cell.shuffling {
+    animation: lucky-symbol-drop 0.45s
+        cubic-bezier(0.22, 1, 0.36, 1) infinite;
+
+    will-change: transform, opacity;
+}
+
+/* First column */
+
+.game-cell.shuffling:nth-child(1) {
+    animation-delay: 0ms;
+}
+
+.game-cell.shuffling:nth-child(4) {
+    animation-delay: 80ms;
+}
+
+.game-cell.shuffling:nth-child(7) {
+    animation-delay: 160ms;
+}
+
+/* Second column */
+
+.game-cell.shuffling:nth-child(2) {
+    animation-delay: 240ms;
+}
+
+.game-cell.shuffling:nth-child(5) {
+    animation-delay: 320ms;
+}
+
+.game-cell.shuffling:nth-child(8) {
+    animation-delay: 400ms;
+}
+
+/* Third column */
+
+.game-cell.shuffling:nth-child(3) {
+    animation-delay: 480ms;
+}
+
+.game-cell.shuffling:nth-child(6) {
+    animation-delay: 560ms;
+}
+
+.game-cell.shuffling:nth-child(9) {
+    animation-delay: 640ms;
+}
+
+/* Falling and landing effect */
+
+@keyframes lucky-symbol-drop {
+    0% {
+        transform: translateY(-120%);
+        opacity: 0;
+    }
+
+    55% {
+        transform: translateY(8%);
+        opacity: 1;
+    }
+
+    75% {
+        transform: translateY(-5%);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* =========================================================
+   12. MATCHED SYMBOL ANIMATION
+   ========================================================= */
 
 .game-cell.matched {
     border-color: var(--color-gold);
@@ -458,10 +540,6 @@ body {
         0 0 15px rgba(255, 215, 106, 0.6);
 
     animation: matched-pop 0.35s ease;
-}
-
-.game-cell.shuffling {
-    animation: cell-shuffle 0.12s infinite alternate;
 }
 
 @keyframes matched-pop {
@@ -478,18 +556,8 @@ body {
     }
 }
 
-@keyframes cell-shuffle {
-    from {
-        transform: rotate(-5deg) scale(0.95);
-    }
-
-    to {
-        transform: rotate(5deg) scale(1.05);
-    }
-}
-
 /* =========================================================
-   11. GAME RESULT
+   13. GAME RESULT
    ========================================================= */
 
 .result {
@@ -508,7 +576,7 @@ body {
 }
 
 /* =========================================================
-   12. GAME INFORMATION
+   14. GAME INFORMATION
    ========================================================= */
 
 .game-info {
@@ -545,7 +613,7 @@ body {
 }
 
 /* =========================================================
-   13. GAME CONTROLS
+   15. GAME CONTROLS
    ========================================================= */
 
 .game-controls {
@@ -620,7 +688,7 @@ button:disabled {
 }
 
 /* =========================================================
-   14. COLLECTION SCREEN
+   16. COLLECTION SCREEN
    ========================================================= */
 
 .collection-grid {
@@ -655,7 +723,7 @@ button:disabled {
 }
 
 /* =========================================================
-   15. ACHIEVEMENTS SCREEN
+   17. ACHIEVEMENTS SCREEN
    ========================================================= */
 
 .achievement-list {
@@ -715,7 +783,7 @@ button:disabled {
 }
 
 /* =========================================================
-   16. APPLICATION FOOTER
+   18. APPLICATION FOOTER
    ========================================================= */
 
 .game-footer {
@@ -728,7 +796,7 @@ button:disabled {
 }
 
 /* =========================================================
-   17. RESET CONFIRMATION MODAL
+   19. RESET CONFIRMATION MODAL
    ========================================================= */
 
 .modal-overlay {
@@ -878,7 +946,7 @@ button:disabled {
 }
 
 /* =========================================================
-   18. RESPONSIVE DESIGN
+   20. RESPONSIVE DESIGN
    ========================================================= */
 
 @media (max-width: 380px) {
@@ -923,7 +991,7 @@ button:disabled {
 }
 
 /* =========================================================
-   19. ACCESSIBILITY
+   21. ACCESSIBILITY
    ========================================================= */
 
 button:focus-visible {
