@@ -4,7 +4,7 @@
  * PROJECT: LUCKY SLOT
  * MODULE: GAME ENGINE
  * FILE: script.js
- * VERSION: 1.0.0
+ * VERSION: 1.1.0
  * ============================================================
  *
  * PURPOSE:
@@ -13,11 +13,16 @@
  * RESPONSIBILITIES:
  * - Manage the player's virtual coin balance.
  * - Generate random slot symbols.
- * - Run slot spinning animations.
+ * - Execute slot spinning sequences.
  * - Calculate winning combinations.
- * - Award virtual coin rewards.
+ * - Distribute virtual coin rewards.
  * - Save game progress using LocalStorage.
  * - Reset the game to its initial state.
+ *
+ * ARCHITECTURE:
+ * - Game logic is handled by this module.
+ * - UI operations are delegated to components.js.
+ * - Game state is maintained independently.
  *
  * NOTE:
  * This game uses virtual coins only.
@@ -27,7 +32,26 @@
 
 
 /* ============================================================
-   1. GAME CONFIGURATION
+   1. COMPONENT IMPORTS
+   ============================================================ */
+
+import {
+    validateComponents,
+    initializeComponents,
+    updateBalanceDisplay,
+    updateReels,
+    startReelAnimation,
+    stopReelAnimation,
+    updateSpinningReels,
+    showGameMessage,
+    setSpinButtonDisabled,
+    updateSpinButtonLabel,
+    elements
+} from "./components.js";
+
+
+/* ============================================================
+   2. GAME CONFIGURATION
    ============================================================ */
 
 // Initial player balance
@@ -55,27 +79,16 @@ const SYMBOLS = [
     "💎"
 ];
 
-
-/* ============================================================
-   2. DOM ELEMENTS
-   ============================================================ */
-
-// Player balance display
-const balanceElement = document.getElementById("balance");
-
-// Game result display
-const resultElement = document.getElementById("result");
-
-// Game buttons
-const spinButton = document.getElementById("spinButton");
-const resetButton = document.getElementById("resetButton");
-
-// Slot reels
-const reels = [
-    document.getElementById("reel1"),
-    document.getElementById("reel2"),
-    document.getElementById("reel3")
+// Default slot symbols
+const DEFAULT_SYMBOLS = [
+    "🍒",
+    "🍋",
+    "🍇"
 ];
+
+// Spin animation configuration
+const SPIN_INTERVAL = 100;
+const SPIN_DURATION = 1500;
 
 
 /* ============================================================
@@ -83,7 +96,7 @@ const reels = [
    ============================================================ */
 
 // Current player balance
-let balance = loadBalance();
+let balance = INITIAL_BALANCE;
 
 // Prevent multiple simultaneous spins
 let isSpinning = false;
@@ -98,6 +111,8 @@ let isSpinning = false;
  *
  * Returns the initial balance when no valid
  * saved balance exists.
+ *
+ * @returns {number}
  */
 function loadBalance() {
     try {
@@ -119,7 +134,11 @@ function loadBalance() {
         return parsedBalance;
 
     } catch (error) {
-        console.error("Failed to load game balance:", error);
+        console.error(
+            "Failed to load game balance:",
+            error
+        );
+
         return INITIAL_BALANCE;
     }
 }
@@ -136,7 +155,10 @@ function saveBalance() {
         );
 
     } catch (error) {
-        console.error("Failed to save game balance:", error);
+        console.error(
+            "Failed to save game balance:",
+            error
+        );
     }
 }
 
@@ -146,18 +168,20 @@ function saveBalance() {
    ============================================================ */
 
 /**
- * Update the balance display and save progress.
+ * Update the player balance.
+ *
+ * Synchronizes the game state, UI and LocalStorage.
  */
 function updateBalance() {
-    balanceElement.textContent =
-        balance.toLocaleString("id-ID");
-
+    updateBalanceDisplay(balance);
     saveBalance();
 }
 
 
 /**
- * Check whether the player has enough coins.
+ * Check whether the player has enough virtual coins.
+ *
+ * @returns {boolean}
  */
 function hasEnoughCoins() {
     return balance >= SPIN_COST;
@@ -170,6 +194,8 @@ function hasEnoughCoins() {
 
 /**
  * Generate a random slot symbol.
+ *
+ * @returns {string}
  */
 function getRandomSymbol() {
     const index = Math.floor(
@@ -182,6 +208,8 @@ function getRandomSymbol() {
 
 /**
  * Generate the final symbols for all reels.
+ *
+ * @returns {string[]}
  */
 function generateResult() {
     return [
@@ -207,6 +235,9 @@ function generateResult() {
  *
  * No matching symbols:
  * Award zero coins.
+ *
+ * @param {string[]} symbols
+ * @returns {number}
  */
 function calculateReward(symbols) {
     const counts = {};
@@ -236,41 +267,39 @@ function calculateReward(symbols) {
    ============================================================ */
 
 /**
- * Start the spinning animation.
- */
-function startReelAnimation() {
-    reels.forEach(reel => {
-        reel.classList.add("spinning");
-    });
-}
-
-
-/**
- * Stop the spinning animation.
- */
-function stopReelAnimation() {
-    reels.forEach(reel => {
-        reel.classList.remove("spinning");
-    });
-}
-
-
-/**
  * Display temporary random symbols during spinning.
  */
-function updateReelAnimation() {
-    reels.forEach(reel => {
-        reel.textContent = getRandomSymbol();
-    });
+function animateReels() {
+    const temporarySymbols = [
+        getRandomSymbol(),
+        getRandomSymbol(),
+        getRandomSymbol()
+    ];
+
+    updateSpinningReels(temporarySymbols);
 }
 
 
 /**
- * Display the final slot result.
+ * Run the slot animation.
+ *
+ * @returns {Promise<void>}
  */
-function displayResult(symbols) {
-    reels.forEach((reel, index) => {
-        reel.textContent = symbols[index];
+function runSpinAnimation() {
+    return new Promise(resolve => {
+        startReelAnimation();
+
+        const animation = setInterval(
+            animateReels,
+            SPIN_INTERVAL
+        );
+
+        setTimeout(() => {
+            clearInterval(animation);
+            stopReelAnimation();
+
+            resolve();
+        }, SPIN_DURATION);
     });
 }
 
@@ -281,19 +310,27 @@ function displayResult(symbols) {
 
 /**
  * Process the final result and distribute rewards.
+ *
+ * @param {string[]} symbols
  */
 function processResult(symbols) {
     const reward = calculateReward(symbols);
 
+    updateReels(symbols);
+
     if (reward > 0) {
         balance += reward;
 
-        resultElement.textContent =
-            `YOU WIN! +${reward} COINS`;
+        showGameMessage(
+            `YOU WIN! +${reward} COINS`,
+            "win"
+        );
 
     } else {
-        resultElement.textContent =
-            "TRY AGAIN!";
+        showGameMessage(
+            "TRY AGAIN!",
+            "lose"
+        );
     }
 
     updateBalance();
@@ -316,52 +353,63 @@ async function spin() {
 
     // Check player balance
     if (!hasEnoughCoins()) {
-        resultElement.textContent =
-            "NOT ENOUGH COINS!";
+        showGameMessage(
+            "NOT ENOUGH COINS!",
+            "warning"
+        );
 
         return;
     }
 
     // Lock the game
     isSpinning = true;
-    spinButton.disabled = true;
+
+    setSpinButtonDisabled(true);
+    updateSpinButtonLabel("SPINNING...");
 
     // Deduct spin cost
     balance -= SPIN_COST;
 
     updateBalance();
 
-    resultElement.textContent = "SPINNING...";
+    showGameMessage(
+        "SPINNING...",
+        "default"
+    );
 
-    // Start animation
-    startReelAnimation();
+    try {
+        // Run reel animation
+        await runSpinAnimation();
 
-    const animation = setInterval(() => {
-        updateReelAnimation();
-    }, 100);
+        // Generate final result
+        const finalSymbols = generateResult();
 
-    // Wait for animation
-    await new Promise(resolve => {
-        setTimeout(resolve, 1500);
-    });
+        // Process game result
+        processResult(finalSymbols);
 
-    // Stop animation
-    clearInterval(animation);
+    } catch (error) {
+        console.error(
+            "Spin operation failed:",
+            error
+        );
 
-    stopReelAnimation();
+        // Restore the spin cost if the operation fails
+        balance += SPIN_COST;
 
-    // Generate final result
-    const finalSymbols = generateResult();
+        updateBalance();
 
-    // Display final symbols
-    displayResult(finalSymbols);
+        showGameMessage(
+            "GAME ERROR! PLEASE TRY AGAIN.",
+            "warning"
+        );
 
-    // Calculate and distribute rewards
-    processResult(finalSymbols);
+    } finally {
+        // Unlock the game
+        isSpinning = false;
 
-    // Unlock the game
-    isSpinning = false;
-    spinButton.disabled = false;
+        setSpinButtonDisabled(false);
+        updateSpinButtonLabel("SPIN");
+    }
 }
 
 
@@ -390,18 +438,19 @@ function resetGame() {
     // Restore initial balance
     balance = INITIAL_BALANCE;
 
-    // Restore default symbols
-    displayResult([
-        "🍒",
-        "🍋",
-        "🍇"
-    ]);
+    // Restore default slot symbols
+    updateReels(DEFAULT_SYMBOLS);
 
     // Reset result message
-    resultElement.textContent = "GOOD LUCK!";
+    showGameMessage(
+        "GOOD LUCK!",
+        "default"
+    );
 
-    // Save updated balance
+    // Update and save balance
     updateBalance();
+
+    console.log("Lucky Slot game has been reset.");
 }
 
 
@@ -409,11 +458,20 @@ function resetGame() {
    12. EVENT LISTENERS
    ============================================================ */
 
-// Spin button
-spinButton.addEventListener("click", spin);
+/**
+ * Register game interface event listeners.
+ */
+function registerEventListeners() {
+    elements.spinButton.addEventListener(
+        "click",
+        spin
+    );
 
-// Reset button
-resetButton.addEventListener("click", resetGame);
+    elements.resetButton.addEventListener(
+        "click",
+        resetGame
+    );
+}
 
 
 /* ============================================================
@@ -421,27 +479,42 @@ resetButton.addEventListener("click", resetGame);
    ============================================================ */
 
 /**
- * Initialize the game interface.
+ * Initialize the game engine.
  */
 function initializeGame() {
 
-    // Display saved balance
+    // Validate required UI components
+    if (!validateComponents()) {
+        console.error(
+            "Lucky Slot initialization aborted."
+        );
+
+        return;
+    }
+
+    // Load saved player balance
+    balance = loadBalance();
+
+    // Initialize user interface
+    const initialized = initializeComponents(balance);
+
+    if (!initialized) {
+        console.error(
+            "Failed to initialize Lucky Slot components."
+        );
+
+        return;
+    }
+
+    // Register game event listeners
+    registerEventListeners();
+
+    // Synchronize saved balance
     updateBalance();
 
-    // Restore default slot symbols
-    displayResult([
-        "🍒",
-        "🍋",
-        "🍇"
-    ]);
-
-    // Set initial result message
-    resultElement.textContent = "GOOD LUCK!";
-
-    // Enable spin button
-    spinButton.disabled = false;
-
-    console.log("Lucky Slot V1.0 initialized successfully.");
+    console.log(
+        "Lucky Slot V1.1.0 initialized successfully."
+    );
 }
 
 
