@@ -1,20 +1,28 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+    <!-- Basic Metadata -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#171326">
 
+    <!-- Page Information -->
     <title>Lucky Slot - Virtual Slot Machine</title>
 
-    <meta name="description" content="Play Lucky Slot, a simple virtual coin slot machine game.">
+    <meta
+        name="description"
+        content="Play Lucky Slot, a simple virtual coin slot machine game."
+    >
 
+    <!-- Stylesheet -->
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
+    <!-- Main Game Container -->
     <main class="game-container">
 
         <!-- Game Header -->
@@ -23,21 +31,29 @@
             <p>Try Your Luck!</p>
         </header>
 
+
         <!-- Player Balance -->
         <section class="balance-box">
-            <span class="balance-label">YOUR BALANCE</span>
+
+            <span class="balance-label">
+                YOUR BALANCE
+            </span>
 
             <h2 id="balance">1,000</h2>
 
             <small>Virtual Coins</small>
+
         </section>
+
 
         <!-- Slot Machine -->
         <section class="slot-machine">
 
+            <!-- Machine Header -->
             <div class="machine-header">
                 <h2>LUCKY MACHINE</h2>
             </div>
+
 
             <!-- Slot Reels -->
             <div class="reels" id="reels">
@@ -56,16 +72,26 @@
 
             </div>
 
+
             <!-- Game Result -->
-            <div class="result" id="result" aria-live="polite">
+            <div
+                class="result"
+                id="result"
+                aria-live="polite"
+            >
                 Good Luck!
             </div>
 
+
             <!-- Betting Information -->
             <div class="bet-info">
+
                 <span>Spin Cost</span>
+
                 <strong>10 Coins</strong>
+
             </div>
+
 
             <!-- Game Controls -->
             <div class="game-controls">
@@ -90,16 +116,25 @@
 
         </section>
 
+
         <!-- Game Footer -->
         <footer class="game-footer">
+
             <p>Lucky Slot V1.0</p>
+
             <p>Virtual Coins Only</p>
+
         </footer>
 
     </main>
 
-    <!-- Game Script -->
-    <script src="script.js"></script>
+
+    <!-- Game Application -->
+    <script
+        type="module"
+        src="script.js"
+    ></script>
 
 </body>
+
 </html>
