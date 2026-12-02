@@ -1,247 +1,261 @@
 
 /**
- * Lucky Slot
- * File: style.css
- * Version: 2.1.0
+ * ============================================================
+ * PROJECT: LUCKY SLOT
+ * MODULE: USER INTERFACE
+ * FILE: style.css
+ * VERSION: 3.0.0
+ * ============================================================
  *
- * Purpose:
- * Provides the visual design, falling symbol animations,
- * and responsive layout for the Lucky Slot arcade puzzle game.
+ * PURPOSE:
+ * Defines the visual appearance of the Lucky Slot game.
+ *
+ * RESPONSIBILITIES:
+ * - Style the application layout and navigation.
+ * - Create a classic three-reel slot machine interface.
+ * - Define reel spinning and symbol animations.
+ * - Style player information, collections, and achievements.
+ * - Support responsive layouts and accessibility.
+ * ============================================================
  */
 
-/* =========================================================
-   1. GLOBAL CONFIGURATION
-   ========================================================= */
+/* ============================================================
+   1. GLOBAL VARIABLES
+   ============================================================ */
 
 :root {
-    --bg-primary: #171326;
-    --bg-secondary: #28213c;
-    --bg-panel: #302644;
-    --bg-card: #352a49;
+    --background: #100d1b;
+    --surface: #1b1729;
+    --surface-light: #272039;
+    --surface-hover: #332946;
 
-    --color-primary: #b76aff;
-    --color-secondary: #7138c5;
-    --color-gold: #ffd76a;
-    --color-green: #64e6a0;
+    --primary: #9b5cff;
+    --primary-light: #bd91ff;
 
-    --color-white: #ffffff;
-    --color-muted: #aaa;
+    --gold: #f5c96b;
+    --gold-dark: #bd8735;
 
-    --border-color: #60458b;
+    --text: #ffffff;
+    --text-muted: #aaa2ba;
 
-    --radius-small: 8px;
-    --radius-medium: 12px;
-    --radius-large: 20px;
+    --success: #43d69b;
+    --danger: #ff657a;
 
-    --shadow-main: 0 10px 35px rgba(0, 0, 0, 0.4);
+    --border: rgba(255, 255, 255, 0.09);
+
+    --shadow:
+        0 12px 30px rgba(0, 0, 0, 0.3);
+
+    --radius: 16px;
 }
 
-/* =========================================================
+/* ============================================================
    2. RESET AND BASE STYLES
-   ========================================================= */
+   ============================================================ */
 
 * {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
 html {
-    min-height: 100%;
     scroll-behavior: smooth;
 }
 
 body {
     min-height: 100vh;
-    min-height: 100dvh;
+    padding: 20px;
 
     background:
         radial-gradient(
             circle at top,
             #302044 0%,
-            var(--bg-primary) 55%
+            var(--background) 48%,
+            #0b0912 100%
         );
 
-    color: var(--color-white);
+    color: var(--text);
 
-    font-family: Arial, Helvetica, sans-serif;
-
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-
-    padding: 20px;
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
 }
 
-/* =========================================================
-   3. MAIN APPLICATION CONTAINER
-   ========================================================= */
+button {
+    border: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 4px;
+}
+
+/* ============================================================
+   3. MAIN APPLICATION
+   ============================================================ */
 
 .game-container {
     width: 100%;
-    max-width: 480px;
-
-    margin: auto;
-    text-align: center;
+    max-width: 850px;
+    margin: 0 auto;
 }
 
-/* =========================================================
+/* ============================================================
    4. APPLICATION HEADER
-   ========================================================= */
+   ============================================================ */
 
 .game-header {
-    margin-bottom: 22px;
+    text-align: center;
+    margin-bottom: 28px;
 }
 
 .game-header h1 {
-    color: #d5a4ff;
+    color: var(--gold);
 
-    font-size: 32px;
+    font-size: clamp(2rem, 7vw, 3rem);
     font-weight: 900;
-    letter-spacing: 2px;
+    letter-spacing: 3px;
 
     text-shadow:
-        0 0 15px rgba(183, 106, 255, 0.4);
+        0 0 12px rgba(245, 201, 107, 0.3);
 }
 
 .game-header p {
     margin-top: 8px;
 
-    color: var(--color-muted);
+    color: var(--primary-light);
 
-    font-size: 12px;
+    font-size: 0.8rem;
     font-weight: bold;
-    letter-spacing: 3px;
+    letter-spacing: 4px;
 }
 
-/* =========================================================
+/* ============================================================
    5. MAIN NAVIGATION
-   ========================================================= */
+   ============================================================ */
 
 .main-menu {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
 
-    gap: 9px;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
 }
 
 .menu-button {
-    width: 100%;
+    min-height: 45px;
+    padding: 10px 5px;
 
-    padding: 13px 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
 
-    background: var(--bg-secondary);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-medium);
+    color: var(--text-muted);
 
-    color: #c9bfd8;
-
-    font-size: 11px;
+    font-size: 0.7rem;
     font-weight: bold;
-    letter-spacing: 0.5px;
 
     transition:
         background 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.15s ease;
+        color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .menu-button:hover {
-    background: #3b2c52;
+    background: var(--surface-hover);
+    color: var(--text);
 }
 
 .menu-button.active {
-    background: linear-gradient(
-        135deg,
-        var(--color-secondary),
-        var(--color-primary)
-    );
-
-    color: var(--color-white);
-
-    border-color: var(--color-primary);
+    background: var(--primary);
+    color: white;
 
     box-shadow:
-        0 4px 15px rgba(183, 106, 255, 0.2);
+        0 4px 14px rgba(155, 92, 255, 0.25);
 }
 
-/* =========================================================
+/* ============================================================
    6. PLAYER INFORMATION
-   ========================================================= */
+   ============================================================ */
 
 .player-info {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
 
-    gap: 12px;
-    margin-bottom: 22px;
+    margin-bottom: 24px;
 }
 
 .balance-box,
 .score-box {
-    min-width: 0;
+    padding: 18px;
 
-    background: var(--bg-secondary);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 
-    border: 1px solid var(--border-color);
-    border-radius: 15px;
-
-    padding: 16px 10px;
-
-    box-shadow: var(--shadow-main);
+    text-align: center;
+    box-shadow: var(--shadow);
 }
 
 .balance-label,
 .score-label {
-    color: var(--color-muted);
+    color: var(--text-muted);
 
-    font-size: 10px;
+    font-size: 0.7rem;
     font-weight: bold;
-    letter-spacing: 1.5px;
-}
-
-.balance-box h2,
-.score-box h2 {
-    margin: 9px 0;
-
-    font-size: 27px;
-    font-weight: bold;
-
-    overflow-wrap: anywhere;
+    letter-spacing: 2px;
 }
 
 .balance-box h2 {
-    color: var(--color-gold);
+    margin: 8px 0;
 
-    text-shadow:
-        0 0 12px rgba(255, 215, 106, 0.3);
+    color: var(--gold);
+    font-size: 1.8rem;
 }
 
 .score-box h2 {
-    color: var(--color-green);
+    margin: 8px 0;
 
-    text-shadow:
-        0 0 12px rgba(100, 230, 160, 0.2);
+    color: var(--primary-light);
+    font-size: 1.8rem;
 }
 
 .balance-box small,
 .score-box small {
-    color: var(--color-muted);
-    font-size: 10px;
+    color: var(--text-muted);
+    font-size: 0.7rem;
 }
 
-/* =========================================================
+/* ============================================================
    7. SCREEN MANAGEMENT
-   ========================================================= */
+   ============================================================ */
 
 .screen {
     display: none;
-    animation: screen-appear 0.3s ease;
+
+    padding: 24px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    box-shadow: var(--shadow);
 }
 
 .screen.active {
     display: block;
+
+    animation: screen-appear 0.3s ease;
 }
 
 @keyframes screen-appear {
@@ -256,750 +270,822 @@ body {
     }
 }
 
-/* =========================================================
+.screen-header {
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.screen-header h2 {
+    color: var(--gold);
+    font-size: 1.45rem;
+}
+
+.screen-header p {
+    margin-top: 8px;
+
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* ============================================================
    8. HOME SCREEN
-   ========================================================= */
+   ============================================================ */
 
 .welcome-panel {
-    background: linear-gradient(
-        145deg,
-        #39264f,
-        #241b35
-    );
+    padding: 30px 18px;
 
-    border: 1px solid #8055ae;
-    border-radius: var(--radius-large);
+    background:
+        linear-gradient(
+            135deg,
+            #35234d,
+            #211a32
+        );
 
-    padding: 30px 20px;
+    border: 1px solid rgba(189, 145, 255, 0.2);
+    border-radius: var(--radius);
 
-    box-shadow: var(--shadow-main);
+    text-align: center;
 }
 
 .welcome-icon {
-    width: 80px;
-    height: 80px;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    margin: 0 auto 18px;
-
-    background: rgba(183, 106, 255, 0.15);
-    border: 1px solid rgba(183, 106, 255, 0.4);
-    border-radius: 50%;
-
-    font-size: 42px;
+    margin-bottom: 14px;
+    font-size: 3.5rem;
 }
 
 .welcome-panel h2 {
-    color: var(--color-gold);
-
-    font-size: 19px;
-    font-weight: 900;
-
-    margin-bottom: 12px;
+    color: var(--gold);
+    font-size: 1.4rem;
 }
 
 .welcome-panel p {
-    color: #c5bfd0;
+    max-width: 430px;
+    margin: 12px auto 22px;
 
-    font-size: 13px;
-    line-height: 1.7;
-
-    margin-bottom: 22px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
 }
 
-/* Primary Button */
-
 .primary-button {
-    background: linear-gradient(
-        135deg,
-        var(--color-primary),
-        var(--color-secondary)
-    );
+    padding: 14px 28px;
 
-    color: var(--color-white);
+    background:
+        linear-gradient(
+            135deg,
+            var(--primary),
+            #7138d3
+        );
+
+    border-radius: 10px;
+
+    color: white;
+    font-weight: bold;
 
     box-shadow:
-        0 5px 18px rgba(113, 56, 197, 0.35);
+        0 5px 18px rgba(155, 92, 255, 0.3);
+
+    transition:
+        transform 0.2s ease,
+        filter 0.2s ease;
 }
 
 .primary-button:hover {
-    box-shadow:
-        0 5px 22px rgba(183, 106, 255, 0.5);
+    transform: translateY(-2px);
+    filter: brightness(1.12);
 }
-
-/* Home Feature Cards */
 
 .feature-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-
+    grid-template-columns: repeat(3, 1fr);
     gap: 12px;
+
     margin-top: 18px;
 }
 
 .feature-card {
-    background: var(--bg-secondary);
-
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-medium);
-
     padding: 18px 12px;
+
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    text-align: center;
 }
 
 .feature-card > span {
-    display: block;
-
-    font-size: 30px;
-    margin-bottom: 10px;
+    font-size: 1.8rem;
 }
 
 .feature-card h3 {
-    color: var(--color-gold);
-
-    font-size: 13px;
-    margin-bottom: 7px;
+    margin: 10px 0 7px;
+    color: var(--gold);
+    font-size: 0.9rem;
 }
 
 .feature-card p {
-    color: var(--color-muted);
-
-    font-size: 11px;
-    line-height: 1.6;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
 }
 
-/* =========================================================
-   9. SCREEN HEADERS
-   ========================================================= */
+/* ============================================================
+   9. CLASSIC SLOT MACHINE
+   ============================================================ */
 
-.screen-header {
-    margin-bottom: 20px;
+.slot-machine {
+    max-width: 470px;
+    margin: 0 auto;
+
+    padding: 15px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #f5d47d,
+            #a66b25 35%,
+            #f8dc8c 65%,
+            #80501e
+        );
+
+    border: 4px solid var(--gold-dark);
+    border-radius: 22px;
+
+    box-shadow:
+        0 0 0 5px rgba(245, 201, 107, 0.12),
+        0 15px 35px rgba(0, 0, 0, 0.45),
+        inset 0 2px 5px rgba(255, 255, 255, 0.45);
 }
 
-.screen-header h2 {
-    color: var(--color-gold);
+/* Slot Machine Header */
 
-    font-size: 19px;
-    letter-spacing: 1px;
+.slot-machine-top {
+    margin-bottom: 12px;
+    padding: 12px;
 
-    margin-bottom: 8px;
+    background:
+        linear-gradient(
+            135deg,
+            #34203f,
+            #160f20
+        );
+
+    border: 2px solid #f7d98c;
+    border-radius: 10px;
+
+    color: var(--gold);
+
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+
+    text-align: center;
+
+    text-shadow:
+        0 0 10px rgba(245, 201, 107, 0.5);
 }
 
-.screen-header p {
-    color: var(--color-muted);
+/* Reel Window */
 
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-/* =========================================================
-   10. GAME BOARD
-   ========================================================= */
-
-.game-board {
-    width: 100%;
-    max-width: 330px;
-
-    margin: 0 auto 20px;
+.reel-window {
+    position: relative;
 
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
 
-    gap: 10px;
+    overflow: hidden;
 
-    padding: 14px;
+    padding: 12px;
 
-    background: linear-gradient(
-        145deg,
-        #352747,
-        #241c33
-    );
+    background: #100d18;
 
-    border: 2px solid #8055ae;
-    border-radius: var(--radius-large);
+    border: 4px solid #6c461e;
+    border-radius: 12px;
 
-    box-shadow: var(--shadow-main);
-
-    position: relative;
+    box-shadow:
+        inset 0 5px 15px rgba(0, 0, 0, 0.75);
 }
 
-.game-cell {
-    aspect-ratio: 1 / 1;
+/* Individual Reel */
+
+.reel {
+    position: relative;
+
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
 
     min-width: 0;
+    overflow: hidden;
 
+    background:
+        linear-gradient(
+            90deg,
+            #e5e0d6,
+            #ffffff,
+            #e6e0d8
+        );
+
+    border: 2px solid #c7a45d;
+    border-radius: 8px;
+
+    box-shadow:
+        inset 0 0 12px rgba(0, 0, 0, 0.18);
+}
+
+/* Reel Symbols */
+
+.reel-symbol {
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
 
-    background: #ffffff;
+    min-width: 0;
+    aspect-ratio: 1 / 1;
 
-    border: 3px solid #e4c9ff;
-    border-radius: var(--radius-medium);
+    color: #21192a;
+    font-size: clamp(2rem, 8vw, 3.5rem);
 
-    font-size: clamp(30px, 9vw, 48px);
+    background:
+        linear-gradient(
+            180deg,
+            #ffffff,
+            #f0edf1
+        );
+
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 
     user-select: none;
+}
+
+/* Center Payline Symbol */
+
+.reel-symbol.payline-symbol {
+    background:
+        linear-gradient(
+            180deg,
+            #fff5d7,
+            #ffe7a0
+        );
 
     box-shadow:
-        inset 0 0 10px rgba(0, 0, 0, 0.15),
-        0 4px 10px rgba(0, 0, 0, 0.25);
-
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease;
+        inset 0 0 0 2px rgba(201, 148, 45, 0.5);
 }
 
-/* =========================================================
-   11. FALLING SYMBOL ANIMATION
-   ========================================================= */
+/* Payline Indicator */
 
-.game-cell.shuffling {
-    animation: lucky-symbol-drop 0.45s
-        cubic-bezier(0.22, 1, 0.36, 1) infinite;
+.payline-indicator {
+    position: absolute;
+    z-index: 2;
 
-    will-change: transform, opacity;
-}
+    top: 50%;
+    left: 0;
+    right: 0;
 
-/* First column */
+    height: 3px;
 
-.game-cell.shuffling:nth-child(1) {
-    animation-delay: 0ms;
-}
-
-.game-cell.shuffling:nth-child(4) {
-    animation-delay: 80ms;
-}
-
-.game-cell.shuffling:nth-child(7) {
-    animation-delay: 160ms;
-}
-
-/* Second column */
-
-.game-cell.shuffling:nth-child(2) {
-    animation-delay: 240ms;
-}
-
-.game-cell.shuffling:nth-child(5) {
-    animation-delay: 320ms;
-}
-
-.game-cell.shuffling:nth-child(8) {
-    animation-delay: 400ms;
-}
-
-/* Third column */
-
-.game-cell.shuffling:nth-child(3) {
-    animation-delay: 480ms;
-}
-
-.game-cell.shuffling:nth-child(6) {
-    animation-delay: 560ms;
-}
-
-.game-cell.shuffling:nth-child(9) {
-    animation-delay: 640ms;
-}
-
-/* Falling and landing effect */
-
-@keyframes lucky-symbol-drop {
-    0% {
-        transform: translateY(-120%);
-        opacity: 0;
-    }
-
-    55% {
-        transform: translateY(8%);
-        opacity: 1;
-    }
-
-    75% {
-        transform: translateY(-5%);
-        opacity: 1;
-    }
-
-    100% {
-        transform: translateY(0);
-        opacity: 1;
-    }
-}
-
-/* =========================================================
-   12. MATCHED SYMBOL ANIMATION
-   ========================================================= */
-
-.game-cell.matched {
-    border-color: var(--color-gold);
+    background: rgba(255, 91, 91, 0.9);
 
     box-shadow:
-        0 0 15px rgba(255, 215, 106, 0.6);
+        0 0 8px rgba(255, 70, 70, 0.8);
 
-    animation: matched-pop 0.35s ease;
+    pointer-events: none;
 }
 
-@keyframes matched-pop {
+/* Slot Machine Footer */
+
+.slot-machine-bottom {
+    margin-top: 12px;
+    padding: 10px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #34203f,
+            #160f20
+        );
+
+    border: 2px solid #f7d98c;
+    border-radius: 10px;
+
+    color: var(--gold);
+
+    font-size: 0.8rem;
+    font-weight: 900;
+    letter-spacing: 3px;
+
+    text-align: center;
+}
+
+/* Payline Label */
+
+.payline-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    margin: 15px auto;
+
+    color: var(--gold);
+
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.payline-info span {
+    color: var(--danger);
+}
+
+/* ============================================================
+   10. REEL SPINNING ANIMATION
+   ============================================================ */
+
+.reel.spinning {
+    animation:
+        reel-shake 0.12s linear infinite;
+}
+
+.reel.spinning .reel-symbol {
+    animation:
+        symbol-blur 0.12s linear infinite;
+}
+
+@keyframes reel-shake {
     0% {
-        transform: scale(1);
+        transform: translateY(-2px);
     }
 
     50% {
-        transform: scale(1.15);
+        transform: translateY(2px);
     }
 
     100% {
-        transform: scale(1);
+        transform: translateY(-2px);
     }
 }
 
-/* =========================================================
-   13. GAME RESULT
-   ========================================================= */
+@keyframes symbol-blur {
+    0% {
+        filter: blur(0);
+        transform: translateY(-8px);
+    }
 
-.result {
-    min-height: 35px;
+    50% {
+        filter: blur(2px);
+        transform: translateY(8px);
+    }
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    color: var(--color-gold);
-
-    font-size: 16px;
-    font-weight: bold;
-
-    margin-bottom: 18px;
+    100% {
+        filter: blur(0);
+        transform: translateY(-8px);
+    }
 }
 
-/* =========================================================
-   14. GAME INFORMATION
-   ========================================================= */
+/* Sequential Reel Stop */
+
+.reel.stopped {
+    animation:
+        reel-stop 0.25s ease-out;
+}
+
+@keyframes reel-stop {
+    0% {
+        transform: scaleY(0.92);
+    }
+
+    65% {
+        transform: scaleY(1.04);
+    }
+
+    100% {
+        transform: scaleY(1);
+    }
+}
+
+/* Winning Symbol Effect */
+
+.reel-symbol.winning {
+    position: relative;
+    z-index: 3;
+
+    background:
+        linear-gradient(
+            180deg,
+            #fff1a8,
+            #ffd45d
+        );
+
+    animation:
+        winning-glow 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes winning-glow {
+    from {
+        box-shadow:
+            inset 0 0 8px #f5c96b;
+    }
+
+    to {
+        box-shadow:
+            inset 0 0 22px #ffb700,
+            0 0 14px rgba(255, 190, 40, 0.9);
+    }
+}
+
+/* ============================================================
+   11. GAME RESULT AND INFORMATION
+   ============================================================ */
+
+.result {
+    min-height: 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 15px 0;
+    padding: 12px;
+
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: bold;
+
+    text-align: center;
+}
+
+.result.win {
+    color: var(--success);
+    border-color: var(--success);
+}
+
+.result.lose {
+    color: var(--text-muted);
+}
 
 .game-info {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-
     gap: 12px;
-    margin: 15px 0 20px;
+
+    margin: 15px 0;
 }
 
 .game-info > div {
-    background: var(--bg-secondary);
+    padding: 13px;
 
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-medium);
+    background: var(--surface-light);
+    border-radius: 10px;
 
-    padding: 13px 8px;
+    text-align: center;
 }
 
 .game-info span {
     display: block;
 
-    color: var(--color-muted);
-
-    font-size: 10px;
-    letter-spacing: 1px;
-
-    margin-bottom: 8px;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: bold;
 }
 
 .game-info strong {
-    color: var(--color-green);
-    font-size: 17px;
+    display: block;
+
+    margin-top: 7px;
+
+    color: var(--gold);
+    font-size: 1.1rem;
 }
 
-/* =========================================================
-   15. GAME CONTROLS
-   ========================================================= */
+/* ============================================================
+   12. GAME CONTROLS
+   ============================================================ */
 
 .game-controls {
-    display: flex;
-    flex-direction: column;
-
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
     gap: 12px;
+
+    margin-top: 18px;
 }
 
-/* General Buttons */
+.spin-button,
+.reset-button {
+    min-height: 52px;
+    padding: 12px;
 
-button {
-    width: 100%;
+    border-radius: 10px;
 
-    border: none;
-    border-radius: var(--radius-medium);
-
-    padding: 15px;
-
-    font-size: 14px;
-    font-weight: bold;
-
-    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 900;
 
     transition:
-        transform 0.15s ease,
-        opacity 0.15s ease,
-        box-shadow 0.15s ease,
-        background 0.15s ease;
+        transform 0.2s ease,
+        filter 0.2s ease;
 }
-
-button:active:not(:disabled) {
-    transform: scale(0.97);
-}
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* Spin / Shuffle Button */
 
 .spin-button {
-    background: linear-gradient(
-        135deg,
-        var(--color-primary),
-        var(--color-secondary)
-    );
+    background:
+        linear-gradient(
+            135deg,
+            #f5d47d,
+            #d49332
+        );
 
-    color: var(--color-white);
+    color: #2c1b0b;
 
     box-shadow:
-        0 5px 15px rgba(113, 56, 197, 0.3);
+        0 5px 15px rgba(212, 147, 50, 0.25);
 }
 
 .spin-button:hover:not(:disabled) {
-    box-shadow:
-        0 5px 20px rgba(183, 106, 255, 0.5);
+    transform: translateY(-2px);
+    filter: brightness(1.1);
 }
-
-/* Reset Button */
 
 .reset-button {
-    background: #453958;
-    color: #ddd;
+    background: var(--surface-hover);
+    border: 1px solid var(--border);
 
-    font-size: 12px;
+    color: var(--text);
 }
 
-.reset-button:hover:not(:disabled) {
-    background: #554469;
+.reset-button:hover {
+    filter: brightness(1.2);
 }
 
-/* =========================================================
-   16. COLLECTION SCREEN
-   ========================================================= */
+/* ============================================================
+   13. COLLECTION SCREEN
+   ============================================================ */
 
 .collection-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-
     gap: 12px;
 }
 
 .collection-item {
-    min-height: 105px;
-
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
+    gap: 10px;
 
-    gap: 9px;
+    padding: 20px 10px;
 
-    background: var(--bg-secondary);
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
 
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-medium);
-
-    font-size: 35px;
+    font-size: 2.5rem;
 }
 
 .collection-item span {
-    color: var(--color-muted);
-    font-size: 11px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
     font-weight: bold;
 }
 
-/* =========================================================
-   17. ACHIEVEMENTS SCREEN
-   ========================================================= */
+/* ============================================================
+   14. ACHIEVEMENTS SCREEN
+   ============================================================ */
 
 .achievement-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 12px;
 }
 
 .achievement-item {
     display: flex;
     align-items: center;
+    gap: 14px;
 
-    gap: 12px;
+    padding: 16px;
 
-    padding: 15px;
-
-    background: var(--bg-secondary);
-
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-medium);
-
-    text-align: left;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
 }
 
 .achievement-item > span {
-    font-size: 30px;
+    font-size: 2rem;
 }
 
-.achievement-item div {
+.achievement-item > div {
     flex: 1;
-    min-width: 0;
 }
 
 .achievement-item h3 {
-    color: var(--color-gold);
-    font-size: 13px;
-
-    margin-bottom: 5px;
+    color: var(--gold);
+    font-size: 0.9rem;
 }
 
 .achievement-item p {
-    color: var(--color-muted);
+    margin-top: 5px;
 
-    font-size: 11px;
-    line-height: 1.5;
+    color: var(--text-muted);
+    font-size: 0.75rem;
 }
 
 .achievement-item strong {
-    color: #999;
-
-    font-size: 9px;
-    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    font-size: 0.7rem;
 }
 
 .achievement-item strong.unlocked {
-    color: var(--color-green);
+    color: var(--success);
 }
 
-/* =========================================================
-   18. APPLICATION FOOTER
-   ========================================================= */
+/* ============================================================
+   15. APPLICATION FOOTER
+   ============================================================ */
 
 .game-footer {
-    margin-top: 28px;
+    margin-top: 25px;
+    padding: 18px;
 
-    color: #777;
+    color: var(--text-muted);
 
-    font-size: 11px;
+    font-size: 0.75rem;
     line-height: 1.8;
+
+    text-align: center;
 }
 
-/* =========================================================
-   19. RESET CONFIRMATION MODAL
-   ========================================================= */
+/* ============================================================
+   16. RESET CONFIRMATION MODAL
+   ============================================================ */
 
 .modal-overlay {
     position: fixed;
-    inset: 0;
     z-index: 1000;
 
-    display: flex;
-    justify-content: center;
+    inset: 0;
+
+    display: none;
     align-items: center;
+    justify-content: center;
 
     padding: 20px;
 
-    background: rgba(0, 0, 0, 0.75);
-
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-
-    transition:
-        opacity 0.25s ease,
-        visibility 0.25s ease;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(5px);
 }
 
 .modal-overlay.active {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
+    display: flex;
 }
 
 .modal-dialog {
     width: 100%;
-    max-width: 340px;
+    max-width: 390px;
 
-    padding: 28px 22px;
+    padding: 28px;
 
-    background: linear-gradient(
-        145deg,
-        #35264b,
-        #211a32
-    );
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
 
-    border: 1px solid #8d61bd;
-    border-radius: var(--radius-large);
-
-    box-shadow:
-        0 15px 50px rgba(0, 0, 0, 0.6),
-        0 0 25px rgba(183, 106, 255, 0.15);
+    box-shadow: var(--shadow);
 
     text-align: center;
-
-    transform: translateY(20px) scale(0.95);
-
-    transition: transform 0.25s ease;
-}
-
-.modal-overlay.active .modal-dialog {
-    transform: translateY(0) scale(1);
 }
 
 .modal-icon {
-    width: 65px;
-    height: 65px;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    margin: 0 auto 18px;
-
-    background: rgba(183, 106, 255, 0.15);
-
-    border: 1px solid rgba(183, 106, 255, 0.4);
-    border-radius: 50%;
-
-    font-size: 30px;
+    margin-bottom: 14px;
+    font-size: 2.8rem;
 }
 
 .modal-dialog h2 {
-    color: var(--color-gold);
-
-    font-size: 21px;
-    font-weight: 900;
-    letter-spacing: 1px;
-
-    margin-bottom: 12px;
+    color: var(--gold);
 }
 
 .modal-dialog p {
-    color: #c5bfd0;
+    margin: 14px 0 22px;
 
-    font-size: 13px;
-    line-height: 1.7;
-
-    margin-bottom: 25px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
 }
 
 .modal-actions {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
 }
 
 .modal-actions button {
-    flex: 1;
-    width: auto;
+    min-height: 44px;
+    padding: 10px;
 
-    padding: 13px 8px;
+    border-radius: 8px;
 
-    font-size: 12px;
-    letter-spacing: 0.5px;
+    font-size: 0.8rem;
+    font-weight: bold;
 }
-
-/* Cancel Button */
 
 .modal-cancel-button {
-    background: #453958;
-    color: #ddd;
-
-    border: 1px solid #665477;
+    background: var(--surface-hover);
+    color: white;
 }
-
-.modal-cancel-button:hover {
-    background: #554469;
-}
-
-/* Confirm Button */
 
 .modal-confirm-button {
-    background: linear-gradient(
-        135deg,
-        #d7a83f,
-        #a87519
-    );
-
-    color: #21172a;
-
-    box-shadow:
-        0 4px 12px rgba(215, 168, 63, 0.2);
+    background: var(--danger);
+    color: white;
 }
 
-.modal-confirm-button:hover {
-    box-shadow:
-        0 4px 18px rgba(255, 215, 106, 0.35);
-}
+/* ============================================================
+   17. RESPONSIVE DESIGN
+   ============================================================ */
 
-/* =========================================================
-   20. RESPONSIVE DESIGN
-   ========================================================= */
+@media (max-width: 600px) {
 
-@media (max-width: 380px) {
     body {
         padding: 12px;
     }
 
-    .game-header h1 {
-        font-size: 26px;
+    .game-header {
+        margin-bottom: 20px;
     }
 
-    .welcome-panel {
-        padding: 24px 15px;
+    .main-menu {
+        gap: 5px;
     }
 
-    .game-board {
-        gap: 7px;
+    .menu-button {
+        padding: 9px 3px;
+        font-size: 0.58rem;
+    }
+
+    .screen {
+        padding: 16px;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feature-card {
+        padding: 14px;
+    }
+
+    .slot-machine {
         padding: 10px;
     }
 
-    .game-cell {
-        font-size: 34px;
+    .reel-window {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .reel-symbol {
+        font-size: clamp(1.8rem, 10vw, 3rem);
+    }
+
+    .game-controls {
+        grid-template-columns: 1fr;
     }
 
     .collection-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 360px) {
+
+    .player-info {
         gap: 8px;
     }
 
-    .collection-item {
-        min-height: 90px;
-        font-size: 30px;
+    .balance-box,
+    .score-box {
+        padding: 13px 8px;
     }
 
     .balance-box h2,
     .score-box h2 {
-        font-size: 23px;
+        font-size: 1.4rem;
     }
 
-    .modal-dialog {
-        padding: 24px 18px;
+    .reel-window {
+        gap: 4px;
+        padding: 6px;
+    }
+
+    .reel-symbol {
+        font-size: 1.8rem;
     }
 }
 
-/* =========================================================
-   21. ACCESSIBILITY
-   ========================================================= */
-
-button:focus-visible {
-    outline: 3px solid var(--color-gold);
-    outline-offset: 3px;
-}
+/* ============================================================
+   18. ACCESSIBILITY
+   ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
